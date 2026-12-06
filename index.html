@@ -36,30 +36,13 @@
             <div class="flex justify-between items-center mb-4">
                 <div class="flex items-center gap-2 text-blue-600">
                     <i data-lucide="shield-check" class="w-6 h-6"></i>
-                    <h3 class="text-lg font-bold text-slate-800">Ganti Akses Pengguna</h3>
+                    <h3 class="text-lg font-bold text-slate-800">Login / Ganti Akses Pengguna</h3>
                 </div>
                 <button onclick="closeLoginModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
             
-            <p class="text-sm text-slate-500 mb-5">Pilih mode akses untuk mensimulasikan tampilan Admin Sapras atau Guru (Mobile View).</p>
-            
-            <div class="space-y-4">
-                <!-- Pilihan Admin -->
-                <div class="p-4 rounded-xl border border-slate-200 hover:border-blue-500 bg-slate-50/50 transition">
-                    <div class="flex justify-between items-center mb-2">
-                        <span class="font-semibold text-slate-800 flex items-center gap-2">
-                            <i data-lucide="user-cog" class="w-4 h-4 text-blue-600"></i> Admin Sapras
-                        </span>
-                        <span class="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full font-medium">Akses Penuh</span>
-                    </div>
-                    <p class="text-xs text-slate-500 mb-3">Mengelola data Tanah, Bangunan, Ruang, Barang, serta Perawatan.</p>
-                    <button onclick="switchRole('admin')" class="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition">
-                        Masuk sebagai Admin
-                    </button>
-                </div>
-
             <p class="text-sm text-slate-500 mb-5">Masuk menggunakan akun Admin Sapras atau akun Guru yang terdaftar di database.</p>
             
             <div class="space-y-4">
@@ -841,6 +824,31 @@
             const toast = document.getElementById('toast');
             const icon = document.getElementById('toastIcon');
             document.getElementById('toastText').textContent = msg;
+            if (isError) {
+                icon.setAttribute('data-lucide', 'alert-circle');
+                icon.className = 'w-5 h-5 text-red-400';
+            } else {
+                icon.setAttribute('data-lucide', 'check-circle');
+                icon.className = 'w-5 h-5 text-emerald-400';
+            }
+            lucide.createIcons();
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3200);
+        }
+
+        // ==================== 3. LOGIN & MANAJEMEN ROLE ====================
+        function openLoginModal() {
+            document.getElementById('loginModal').classList.remove('hidden');
+            document.getElementById('loginModal').classList.add('flex');
+        }
+
+        function closeLoginModal() {
+            document.getElementById('loginModal').classList.add('hidden');
+            document.getElementById('loginModal').classList.remove('flex');
+        }
+
         function switchRole(role, username = 'Admin Sapras STEMGA') {
             db.role = role;
             db.currentUser = username;
@@ -1079,7 +1087,7 @@
             );
 
             if (list.length === 0) {
-                container.innerHTML = `<div class="col-span-full py-6 text-center text-xs text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200">Tidak ditemukan barang dengan kata kunci tersebut.</div>`;
+                container.innerHTML = `<div class="col-span-full py-6 text-center text-xs text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200">Belum ada data barang atau tidak ditemukan dengan kata kunci tersebut.</div>`;
                 return;
             }
 
@@ -1632,7 +1640,6 @@
 
             for (let seq = start; seq <= end; seq++) {
                 const seqStr = String(seq).padStart(3, '0');
-                const unitCode = `${katClean}-${jenisClean}-${seqStr}-${item.tahun}-${kodeRuang}`;
                 const svgId = `barcode-svg-${seq}`;
                 cardsHtml += `
                     <div class="bg-white p-3 rounded-xl border border-slate-200 flex flex-col items-center justify-center text-center shadow-sm">
@@ -2092,6 +2099,20 @@
                     </span>
                 </div>
             `}).join('');
+            lucide.createIcons();
+        }
+
+        function selectBarangForReport(id) {
+            const brg = db.barang.find(b => b.id === id);
+            if (!brg) return;
+            const ruang = db.ruang.find(r => r.id == brg.ruangId);
+            document.getElementById('selectedBarangId').value = id;
+            const preview = document.getElementById('selectedBarangPreview');
+            preview.textContent = `✓ Terpilih: ${brg.jenis} (${brg.kode}) - ${ruang ? ruang.nama : ''}`;
+            preview.classList.remove('hidden');
+            renderScrollableBarangList();
+        }
+
         async function submitKerusakan(e) {
             e.preventDefault();
             const barangId = document.getElementById('selectedBarangId').value;
