@@ -510,6 +510,17 @@
             }
         }
 
+        function buildBarangOptions(selectedValue = '') {
+            const opts = [`<option value="">-- Pilih Barang Terkait (Opsional) --</option>`];
+            dbData.barang.forEach(b => {
+                const ruangNama = getRuang(b.ruang_id)?.nama || 'Tanpa Ruang';
+                const label = `${b.kode || 'BRG'} - ${b.jenis} (${ruangNama}, ${b.jumlah || 1} unit)`;
+                const sel = selectedValue === label ? 'selected' : '';
+                opts.push(`<option value="${label.replace(/"/g, '&quot;')}" ${sel}>${label}</option>`);
+            });
+            return opts.join('');
+        }
+
         function openFormModal(entity, id = null) {
             if (currentUser.role === 'umum') return showToast('Silakan login terlebih dahulu.', true);
             if (currentUser.role === 'guru' && entity !== 'kerusakan') return showToast('Akun Guru hanya untuk laporan perbaikan.', true);
@@ -553,7 +564,8 @@
                 item = id ? dbData.kerusakan.find(x => x.id == id) : {};
                 document.getElementById('formModalTitle').textContent = id ? 'Tindak Lanjut Laporan' : 'Buat Laporan Perbaikan';
                 html = `<div><label class="block text-xs font-semibold mb-1">Pelapor *</label><input type="text" name="pelapor" value="${item.pelapor || currentUser.nama_lengkap || ''}" required class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl"></div>
-                    <div><label class="block text-xs font-semibold mb-1">Lokasi Ruang *</label><input type="text" name="lokasi" value="${item.lokasi || ''}" required class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl"></div>
+                    <div><label class="block text-xs font-semibold mb-1">Barang Terkait</label><select name="barang_info" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white">${buildBarangOptions(item.barang_info || '')}</select></div>
+                    <div><label class="block text-xs font-semibold mb-1">Lokasi Ruang *</label><input type="text" name="lokasi" value="${item.lokasi || ''}" required placeholder="Contoh: Lab Komputer 1 / Kelas X.O1" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl"></div>
                     <div><label class="block text-xs font-semibold mb-1">Deskripsi Kerusakan *</label><textarea name="deskripsi" rows="3" required class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl">${item.deskripsi || ''}</textarea></div>` +
                     (currentUser.role === 'admin' ? `<div class="grid grid-cols-2 gap-3"><div><label class="block text-xs font-semibold mb-1">Status</label><select name="status" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white"><option value="Menunggu" ${item.status==='Menunggu'?'selected':''}>Menunggu</option><option value="Diproses" ${item.status==='Diproses'?'selected':''}>Diproses</option><option value="Selesai" ${item.status==='Selesai'?'selected':''}>Selesai</option></select></div><div><label class="block text-xs font-semibold mb-1">Catatan Admin</label><input type="text" name="catatan_admin" value="${item.catatan_admin || ''}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl"></div></div>` : '');
             } else if (entity === 'perawatan') {
@@ -566,7 +578,7 @@
                 item = id ? dbData.users.find(x => x.id == id) : {};
                 document.getElementById('formModalTitle').textContent = id ? 'Edit Akun' : 'Tambah Akun';
                 html = `<div><label class="block text-xs font-semibold mb-1">Nama Lengkap *</label><input type="text" name="nama_lengkap" value="${item.nama_lengkap || ''}" required class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl"></div>
-                    <div class="grid grid-cols-2 gap-3"><div><label class="block text-xs font-semibold mb-1">Username *</label><input type="text" name="username" value="${item.username || ''}" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl"></div><div><label class="block text-xs font-semibold mb-1">Password *</label><input type="text" name="password" value="${item.password || ''}" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl"></div></div>
+                    <div class="grid grid-cols-2 gap-3"><div><label class="block text-xs font-semibold mb-1">Username *</label><input type="text" name="username" value="${item.username || ''}" required class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl"></div><div><label class="block text-xs font-semibold mb-1">Password *</label><input type="text" name="password" value="${item.password || ''}" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl"></div></div>
                     <div><label class="block text-xs font-semibold mb-1">Role *</label><select name="role" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white"><option value="guru" ${item.role==='guru'?'selected':''}>Guru</option><option value="admin" ${item.role==='admin'?'selected':''}>Admin</option></select></div>`;
             }
 
@@ -603,7 +615,7 @@
                     await supabaseClient.from('barang_seq_year').upsert([{ tahun, last_seq: en }]);
                 }
             } else if (editEntity === 'kerusakan') {
-                payload = { pelapor: d.pelapor, lokasi: d.lokasi, deskripsi: d.deskripsi, tanggal: new Date().toLocaleDateString('id-ID'), status: d.status || 'Menunggu', catatan_admin: d.catatan_admin || '' };
+                payload = { pelapor: d.pelapor, barang_info: d.barang_info || '', lokasi: d.lokasi, deskripsi: d.deskripsi, tanggal: new Date().toLocaleDateString('id-ID'), status: d.status || 'Menunggu', catatan_admin: d.catatan_admin || '' };
             } else if (editEntity === 'perawatan') {
                 payload = { objek: d.objek, rencana: d.rencana, tanggal: d.tanggal, status: d.status || 'Terjadwal' };
             } else if (editEntity === 'akun') {
@@ -729,7 +741,7 @@
 
             document.getElementById('barangTableBody').innerHTML = dbData.barang.length ? dbData.barang.map((x, i) => `<tr><td class="py-2.5 px-3.5">${i+1}</td><td class="py-2.5 px-3.5 font-mono text-xs">${x.kode || '-'}</td><td class="py-2.5 px-3.5 font-semibold">${x.jenis}</td><td class="py-2.5 px-3.5">${getRuang(x.ruang_id)?.nama || '-'}</td><td class="py-2.5 px-3.5 text-center font-bold">${x.jumlah}</td><td class="py-2.5 px-3.5">${x.tahun}</td>${isAdmin ? `<td class="py-2.5 px-3.5 text-center space-x-1"><button onclick="openBarcodeModal(${x.id})" class="px-2 py-1 text-xs bg-slate-100 rounded cursor-pointer">Barcode</button><button onclick="openFormModal('barang',${x.id})" class="px-2 py-1 text-xs bg-blue-50 text-blue-600 rounded cursor-pointer">Edit</button><button onclick="askDelete('barang',${x.id},'${x.jenis}')" class="px-2 py-1 text-xs bg-red-50 text-red-600 rounded cursor-pointer">Hapus</button></td>` : ''}</tr>`).join('') : `<tr><td colspan="${isAdmin?7:6}" class="py-5 text-center text-slate-400">Belum ada data barang.</td></tr>`;
 
-            document.getElementById('laporanList').innerHTML = dbData.kerusakan.length ? dbData.kerusakan.map(k => `<div class="p-4 rounded-xl border border-slate-200 bg-slate-50 flex flex-col justify-between gap-2"><div><div class="flex justify-between text-xs mb-1"><span class="font-bold text-slate-800">${k.lokasi || '-'}</span><span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">${k.status || 'Menunggu'}</span></div><p class="text-xs text-slate-600">${k.deskripsi || ''}</p>${k.catatan_admin ? `<p class="text-[11px] text-emerald-700 mt-1">Catatan: ${k.catatan_admin}</p>` : ''}</div><div class="flex justify-between items-center text-[11px] text-slate-400 pt-2 border-t"><span>${k.pelapor || '-'} • ${k.tanggal || ''}</span>${isAdmin ? `<div class="space-x-1"><button onclick="openFormModal('kerusakan',${k.id})" class="px-2 py-0.5 bg-blue-50 text-blue-600 rounded cursor-pointer">Proses</button><button onclick="askDelete('kerusakan',${k.id},'${k.lokasi}')" class="px-2 py-0.5 bg-red-50 text-red-600 rounded cursor-pointer">Hapus</button></div>` : ''}</div></div>`).join('') : `<div class="col-span-full text-center text-xs text-slate-400 py-6">Belum ada laporan perbaikan.</div>`;
+            document.getElementById('laporanList').innerHTML = dbData.kerusakan.length ? dbData.kerusakan.map(k => `<div class="p-4 rounded-xl border border-slate-200 bg-slate-50 flex flex-col justify-between gap-2"><div><div class="flex justify-between text-xs mb-1"><span class="font-bold text-slate-800">${k.lokasi || '-'}</span><span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">${k.status || 'Menunggu'}</span></div>${k.barang_info ? `<div class="text-[11px] font-semibold text-blue-700 mb-1">Barang: ${k.barang_info}</div>` : ''}<p class="text-xs text-slate-600">${k.deskripsi || ''}</p>${k.catatan_admin ? `<p class="text-[11px] text-emerald-700 mt-1">Catatan: ${k.catatan_admin}</p>` : ''}</div><div class="flex justify-between items-center text-[11px] text-slate-400 pt-2 border-t"><span>${k.pelapor || '-'} • ${k.tanggal || ''}</span>${isAdmin ? `<div class="space-x-1"><button onclick="openFormModal('kerusakan',${k.id})" class="px-2 py-0.5 bg-blue-50 text-blue-600 rounded cursor-pointer">Proses</button><button onclick="askDelete('kerusakan',${k.id},'${k.lokasi}')" class="px-2 py-0.5 bg-red-50 text-red-600 rounded cursor-pointer">Hapus</button></div>` : ''}</div></div>`).join('') : `<div class="col-span-full text-center text-xs text-slate-400 py-6">Belum ada laporan perbaikan.</div>`;
 
             document.getElementById('perawatanTableBody').innerHTML = dbData.perawatan.length ? dbData.perawatan.map((p, i) => `<tr><td class="py-2.5 px-3.5">${i+1}</td><td class="py-2.5 px-3.5 font-semibold">${p.objek}</td><td class="py-2.5 px-3.5">${p.rencana}</td><td class="py-2.5 px-3.5">${p.tanggal}</td><td class="py-2.5 px-3.5">${p.status}</td><td class="py-2.5 px-3.5 text-center space-x-1"><button onclick="openFormModal('perawatan',${p.id})" class="px-2 py-1 text-xs bg-blue-50 text-blue-600 rounded cursor-pointer">Edit</button><button onclick="askDelete('perawatan',${p.id},'${p.objek}')" class="px-2 py-1 text-xs bg-red-50 text-red-600 rounded cursor-pointer">Hapus</button></td></tr>`).join('') : `<tr><td colspan="6" class="py-5 text-center text-slate-400">Belum ada jadwal perawatan.</td></tr>`;
 
