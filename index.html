@@ -1,741 +1,132 @@
-<div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Asal Barang *</label>
-                            <select name="asal" class="w-full px-3 py-2.5 text-base sm:text-sm border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 bg-white">
-                                <option value="BOS" ${item.asal === 'BOS' ? 'selected' : ''}>Dana BOS</option>
-                                <option value="DAK" ${item.asal === 'DAK' ? 'selected' : ''}>DAK Pemerintah</option>
-                                <option value="YAYASAN" ${item.asal === 'YAYASAN' ? 'selected' : ''}>Yayasan / Sekolah</option>
-                                <option value="HIBAH" ${item.asal === 'HIBAH' ? 'selected' : ''}>Hibah / Bantuan</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Total Harga Perolehan (Rp) *</label>
-                        <input type="number" name="harga" value="${item.harga || ''}" required min="0" placeholder="Contoh: 5000000" class="w-full px-3.5 py-2.5 text-base sm:text-sm border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-blue-500">
-                    </div>
-                `;
-            }
-            else if (entity === 'kerusakan') {
-                item = editId ? db.kerusakan.find(x => x.id == editId) : {};
-                title.textContent = editId ? 'Edit / Tindak Lanjut Laporan' : 'Buat Laporan Perbaikan Sarpras';
-                const barangOptions = `<option value="">-- Pilih Barang (Opsional / Jika Fasilitas Gedung Kosongi) --</option>` + 
-                    db.barang.map(b => {
-                        const r = getRuangById(b.ruang_id);
-                        return `<option value="${b.kode} - ${b.jenis} (${r ? r.nama : '-'})" ${item.barang_info && item.barang_info.includes(b.kode) ? 'selected' : ''}>${b.kode} - ${b.jenis} (${r ? r.nama : '-'})</option>`;
-                    }).join('');
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#1e3a8a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="SIMSAPRAS STEMGA">
+    <link rel="icon" type="image/jpeg" href="logo-stemga.jpg">
+    <link rel="apple-touch-icon" href="logo-stemga.jpg">
+    <title>LAPORAN PERBAIKAN SARPRAS STEMGA | SMK Muhammadiyah 3 Klaten Utara</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .tab-active { background-color: #2563eb; color: white; box-shadow: 0 4px 10px -1px rgba(37, 99, 235, 0.3); }
+        .bottom-nav-active { color: #2563eb; font-weight: 700; }
+        .bottom-nav-active .nav-pill { background-color: #eff6ff; color: #2563eb; }
+        .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col pb-24 md:pb-8">
 
-                const defaultPelapor = item.pelapor || (currentUser.role !== 'tamu' ? currentUser.nama_lengkap : '');
-
-                html = `
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Pelapor (Guru / Staff) *</label>
-                        <input type="text" name="pelapor" value="${defaultPelapor}" required placeholder="Nama lengkap pelapor" class="w-full px-3.5 py-2.5 text-base sm:text-sm border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-blue-500">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Lokasi Ruang / Area *</label>
-                        <input type="text" name="lokasi" value="${item.lokasi || ''}" required placeholder="Contoh: Lab Komputer 1 / Ruang Kelas X.O1" class="w-full px-3.5 py-2.5 text-base sm:text-sm border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-blue-500">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Terkait Barang Inventaris</label>
-                        <select name="barang_info" class="w-full px-3.5 py-2.5 text-base sm:text-sm border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 bg-white">
-                            ${barangOptions}
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Deskripsi Kerusakan / Keluhan *</label>
-                        <textarea name="deskripsi" rows="3" required placeholder="Jelaskan kondisi kerusakan secara rinci..." class="w-full px-3.5 py-2.5 text-base sm:text-sm border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-blue-500">${item.deskripsi || ''}</textarea>
-                    </div>
-                    ${currentUser.role === 'admin' ? `
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-200">
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-700 mb-1">Status Penanganan</label>
-                                <select name="status" class="w-full px-3.5 py-2.5 text-base sm:text-sm border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 bg-white">
-                                    <option value="Menunggu" ${item.status === 'Menunggu' ? 'selected' : ''}>Menunggu</option>
-                                    <option value="Diproses" ${item.status === 'Diproses' ? 'selected' : ''}>Sedang Diproses</option>
-                                    <option value="Selesai" ${item.status === 'Selesai' ? 'selected' : ''}>Selesai Diperbaiki</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-700 mb-1">Catatan Admin Sapras</label>
-                                <input type="text" name="catatan_admin" value="${item.catatan_admin || ''}" placeholder="Tindakan perbaikan..." class="w-full px-3.5 py-2.5 text-base sm:text-sm border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-blue-500">
-                            </div>
-                        </div>
-                    ` : ''}
-                `;
-            }
-            else if (entity === 'perawatan') {
-                item = editId ? db.perawatan.find(x => x.id == editId) : {};
-                title.textContent = editId ? 'Edit Jadwal Perawatan' : 'Tambah Jadwal Perawatan';
-                html = `
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Objek / Fasilitas yang Dirawat *</label>
-                        <input type="text" name="objek" value="${item.objek || ''}" required placeholder="Contoh: AC Lab Komputer 1 & 2 / Jaringan WiFi" class="w-full px-3.5 py-2.5 text-base sm:text-sm border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-blue-500">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Rencana / Jenis Perawatan *</label>
-                        <input type="text" name="rencana" value="${item.rencana || ''}" required placeholder="Contoh: Cuci AC rutin & cek freon" class="w-full px-3.5 py-2.5 text-base sm:text-sm border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-blue-500">
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Jadwal *</label>
-                            <input type="date" name="tanggal" value="${item.tanggal || new Date().toISOString().split('T')[0]}" required class="w-full px-3.5 py-2.5 text-base sm:text-sm border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-blue-500">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Status</label>
-                            <select name="status" class="w-full px-3.5 py-2.5 text-base sm:text-sm border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 bg-white">
-                                <option value="Terjadwal" ${item.status === 'Terjadwal' ? 'selected' : ''}>Terjadwal</option>
-                                <option value="Selesai" ${item.status === 'Selesai' ? 'selected' : ''}>Selesai</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Tindak Lanjut / Hasil</label>
-                        <input type="text" name="tindak_lanjut" value="${item.tindak_lanjut || ''}" placeholder="Catatan hasil perawatan..." class="w-full px-3.5 py-2.5 text-base sm:text-sm border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-blue-500">
-                    </div>
-                `;
-            }
-            else if (entity === 'akun') {
-                item = editId ? db.users.find(x => x.id == editId) : {};
-                title.textContent = editId ? 'Edit Akun Pengguna' : 'Tambah Akun Guru / Admin';
-                html = `
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap & Gelar *</label>
-                        <input type="text" name="nama_lengkap" value="${item.nama_lengkap || ''}" required placeholder="Contoh: Drs. Ahmad Fauzi" class="w-full px-3.5 py-2.5 text-base sm:text-sm border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-blue-500">
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Username Login *</label>
-                            <input type="text" name="username" value="${item.username || ''}" required placeholder="Contoh: ahmad" class="w-full px-3.5 py-2.5 text-base sm:text-sm border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-blue-500">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Password *</label>
-                            <input type="text" name="password" value="${item.password || ''}" required placeholder="Minimal 5 karakter" class="w-full px-3.5 py-2.5 text-base sm:text-sm border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-blue-500">
-                        </div>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Hak Akses (Role) *</label>
-                        <select name="role" class="w-full px-3.5 py-2.5 text-base sm:text-sm border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 bg-white">
-                            <option value="guru" ${item.role === 'guru' ? 'selected' : ''}>Guru (Bisa Lapor Perbaikan)</option>
-                            <option value="admin" ${item.role === 'admin' ? 'selected' : ''}>Admin Sapras (Akses Penuh)</option>
-                        </select>
-                    </div>
-                `;
-            }
-
-            fields.innerHTML = html;
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeFormModal() {
-            const modal = document.getElementById('formModal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-            currentEditEntity = null;
-            currentEditId = null;
-        }
-
-        // ==================== HANDLE SIMPAN DATA KE SUPABASE ====================
-        async function handleFormSubmit(e) {
-            e.preventDefault();
-            if (!supabaseClient) {
-                showToast('Koneksi database belum siap.', 'error');
-                return;
-            }
-
-            const formData = new FormData(e.target);
-            const data = Object.fromEntries(formData.entries());
-
-            try {
-                if (currentEditEntity === 'tanah') {
-                    const payload = {
-                        no_sertifikat: data.no_sertifikat,
-                        asal: data.asal,
-                        tahun: Number(data.tahun),
-                        harga_perolehan: Number(data.harga_perolehan),
-                        harga_sekarang: Number(data.harga_sekarang)
-                    };
-                    if (currentEditId) {
-                        const { error } = await supabaseClient.from('tanah').update(payload).eq('id', currentEditId);
-                        if (error) throw error;
-                    } else {
-                        const { error } = await supabaseClient.from('tanah').insert([payload]);
-                        if (error) throw error;
-                    }
-                }
-                else if (currentEditEntity === 'bangunan') {
-                    const payload = { kode: data.kode, nama: data.nama };
-                    if (currentEditId) {
-                        const { error } = await supabaseClient.from('bangunan').update(payload).eq('id', currentEditId);
-                        if (error) throw error;
-                    } else {
-                        const { error } = await supabaseClient.from('bangunan').insert([payload]);
-                        if (error) throw error;
-                    }
-                }
-                else if (currentEditEntity === 'ruang') {
-                    const payload = {
-                        kode: data.kode,
-                        bangunan_id: Number(data.bangunan_id),
-                        nama: data.nama,
-                        tahun: Number(data.tahun),
-                        asal: data.asal,
-                        harga_perolehan: Number(data.harga_perolehan)
-                    };
-                    if (currentEditId) {
-                        const { error } = await supabaseClient.from('ruang').update(payload).eq('id', currentEditId);
-                        if (error) throw error;
-                    } else {
-                        const { error } = await supabaseClient.from('ruang').insert([payload]);
-                        if (error) throw error;
-                    }
-                }
-                else if (currentEditEntity === 'barang') {
-                    const tahun = Number(data.tahun);
-                    const jumlah = Number(data.jumlah);
-                    const ruang = getRuangById(data.ruang_id);
-                    const kodeRuang = ruang ? ruang.kode : 'R-000';
-                    const asalClean = data.asal.toUpperCase().replace(/[^A-Z0-9]/g, '').substring(0, 6);
-
-                    if (currentEditId) {
-                        const oldItem = db.barang.find(b => b.id == currentEditId);
-                        const startSeq = oldItem.no_urut_start || 1;
-                        const endSeq = oldItem.no_urut_end || startSeq;
-                        const kodeRange = startSeq === endSeq
-                            ? `${padZero(startSeq, 3)}/${data.kategori}/${kodeRuang}/${asalClean}/${tahun}`
-                            : `${padZero(startSeq, 3)}-${padZero(endSeq, 3)}/${data.kategori}/${kodeRuang}/${asalClean}/${tahun}`;
-
-                        const payload = {
-                            kategori: data.kategori,
-                            ruang_id: Number(data.ruang_id),
-                            jenis: data.jenis,
-                            tahun: tahun,
-                            asal: data.asal,
-                            harga: Number(data.harga),
-                            kode: kodeRange
-                        };
-                        const { error } = await supabaseClient.from('barang').update(payload).eq('id', currentEditId);
-                        if (error) throw error;
-                    } else {
-                        const lastSeq = db.barangSeqByYear[tahun] || 0;
-                        const startSeq = lastSeq + 1;
-                        const endSeq = lastSeq + jumlah;
-                        const kodeRange = startSeq === endSeq
-                            ? `${padZero(startSeq, 3)}/${data.kategori}/${kodeRuang}/${asalClean}/${tahun}`
-                            : `${padZero(startSeq, 3)}-${padZero(endSeq, 3)}/${data.kategori}/${kodeRuang}/${asalClean}/${tahun}`;
-
-                        const payload = {
-                            no_urut_start: startSeq,
-                            no_urut_end: endSeq,
-                            kode: kodeRange,
-                            kategori: data.kategori,
-                            ruang_id: Number(data.ruang_id),
-                            jenis: data.jenis,
-                            jumlah: jumlah,
-                            tahun: tahun,
-                            asal: data.asal,
-                            harga: Number(data.harga)
-                        };
-                        const { error } = await supabaseClient.from('barang').insert([payload]);
-                        if (error) throw error;
-
-                        await supabaseClient.from('barang_seq_year').upsert([{ tahun: tahun, last_seq: endSeq }]);
-                    }
-                }
-                else if (currentEditEntity === 'kerusakan') {
-                    const payload = {
-                        pelapor: data.pelapor,
-                        lokasi: data.lokasi,
-                        barang_info: data.barang_info || '-',
-                        deskripsi: data.deskripsi,
-                        tanggal: new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }),
-                        status: data.status || 'Menunggu',
-                        catatan_admin: data.catatan_admin || ''
-                    };
-                    if (currentEditId) {
-                        const { error } = await supabaseClient.from('kerusakan').update(payload).eq('id', currentEditId);
-                        if (error) throw error;
-                    } else {
-                        const { error } = await supabaseClient.from('kerusakan').insert([payload]);
-                        if (error) throw error;
-                    }
-                }
-                else if (currentEditEntity === 'perawatan') {
-                    const payload = {
-                        objek: data.objek,
-                        rencana: data.rencana,
-                        tanggal: data.tanggal,
-                        status: data.status,
-                        tindak_lanjut: data.tindak_lanjut || '-'
-                    };
-                    if (currentEditId) {
-                        const { error } = await supabaseClient.from('perawatan').update(payload).eq('id', currentEditId);
-                        if (error) throw error;
-                    } else {
-                        const { error } = await supabaseClient.from('perawatan').insert([payload]);
-                        if (error) throw error;
-                    }
-                }
-                else if (currentEditEntity === 'akun') {
-                    const payload = {
-                        nama_lengkap: data.nama_lengkap,
-                        username: data.username.trim().toLowerCase(),
-                        password: data.password.trim(),
-                        role: data.role
-                    };
-                    if (currentEditId) {
-                        const { error } = await supabaseClient.from('users_sapras').update(payload).eq('id', currentEditId);
-                        if (error) throw error;
-                    } else {
-                        const { error } = await supabaseClient.from('users_sapras').insert([payload]);
-                        if (error) throw error;
-                    }
-                }
-
-                closeFormModal();
-                await syncFromCloud(false);
-                showToast('Data berhasil disimpan ke cloud!');
-            } catch (err) {
-                console.error(err);
-                showToast('Gagal menyimpan: ' + (err.message || 'Cek koneksi'), 'error');
-            }
-        }
-
-        // ==================== HAPUS DATA ====================
-        let pendingDeleteTable = null;
-        let pendingDeleteId = null;
-
-        function confirmDelete(table, id, label = '') {
-            if (currentUser.role !== 'admin') return;
-            pendingDeleteTable = table;
-            pendingDeleteId = id;
-            document.getElementById('deleteMessage').textContent = label
-                ? `Hapus "${label}" secara permanen dari database?`
-                : 'Data yang dihapus tidak dapat dikembalikan.';
-            const modal = document.getElementById('deleteModal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeDeleteModal() {
-            const modal = document.getElementById('deleteModal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-            pendingDeleteTable = null;
-            pendingDeleteId = null;
-        }
-
-        document.getElementById('confirmDeleteBtn').addEventListener('click', async () => {
-            if (!pendingDeleteTable || !pendingDeleteId || !supabaseClient) return;
-            try {
-                const { error } = await supabaseClient.from(pendingDeleteTable).delete().eq('id', pendingDeleteId);
-                if (error) throw error;
-                closeDeleteModal();
-                await syncFromCloud(false);
-                showToast('Data berhasil dihapus.');
-            } catch (err) {
-                showToast('Gagal menghapus data: ' + err.message, 'error');
-            }
-        });
-
-        // ==================== REKAPITULASI & RENDER SEMUA TABEL ====================
-        function computeRekapBarangPerJenis() {
-            const map = {};
-            db.barang.forEach(b => {
-                const key = (b.jenis || 'Tanpa Nama').trim();
-                const ruang = getRuangById(b.ruang_id);
-                const namaRuang = ruang ? ruang.nama : 'Lainnya';
-
-                if (!map[key]) {
-                    map[key] = { jenis: key, totalUnit: 0, totalHarga: 0, ruangMap: {} };
-                }
-                map[key].totalUnit += Number(b.jumlah || 0);
-                map[key].totalHarga += Number(b.harga || 0);
-                map[key].ruangMap[namaRuang] = (map[key].ruangMap[namaRuang] || 0) + Number(b.jumlah || 0);
-            });
-
-            return Object.values(map).map(item => {
-                const sebaranText = Object.entries(item.ruangMap)
-                    .map(([r, qty]) => `${r} (${qty})`)
-                    .join(', ');
-                return { ...item, sebaranText };
-            }).sort((a, b) => b.totalUnit - a.totalUnit);
-        }
-
-        function renderDashRekapBarang() {
-            const grid = document.getElementById('dashRekapBarangGrid');
-            if (!grid) return;
-            const query = (document.getElementById('dashSearchJenisBarang')?.value || '').toLowerCase();
-            const list = computeRekapBarangPerJenis().filter(x => x.jenis.toLowerCase().includes(query));
-
-            if (list.length === 0) {
-                grid.innerHTML = `<div class="col-span-full text-center py-6 text-xs text-slate-400">Belum ada data barang yang sesuai pencarian.</div>`;
-                return;
-            }
-
-            grid.innerHTML = list.slice(0, 9).map(item => `
-                <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white transition">
-                    <div class="flex justify-between items-start gap-2">
-                        <h4 class="font-bold text-xs sm:text-sm text-slate-800">${item.jenis}</h4>
-                        <span class="px-2 py-0.5 bg-blue-100 text-blue-700 font-bold text-[11px] rounded-full shrink-0">${item.totalUnit} Unit</span>
-                    </div>
-                    <p class="text-[11px] text-slate-500 mt-1.5 line-clamp-2"><strong class="text-slate-600">Sebaran:</strong> ${item.sebaranText}</p>
+    <!-- HALAMAN DEPAN LOGIN GURU / ADMIN -->
+    <div id="landingLoginScreen" class="fixed inset-0 bg-gradient-to-br from-blue-900 via-slate-900 to-indigo-950 z-50 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 sm:p-8 border border-slate-100 my-auto">
+            <div class="flex flex-col items-center text-center mb-6">
+                <div class="w-20 h-20 rounded-full p-1 bg-gradient-to-tr from-emerald-600 to-amber-400 shadow-md mb-3">
+                    <img src="logo-stemga.jpg" alt="Logo STEMGA" onerror="this.onerror=null;this.src='https://placehold.co/100x100/16a34a/ffffff?text=STEMGA';" class="w-full h-full rounded-full object-cover bg-white">
                 </div>
-            `).join('');
-        }
+                <span class="text-[11px] font-bold uppercase tracking-widest text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200 mb-2">
+                    SMK Muhammadiyah 3 Klaten Utara
+                </span>
+                <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight leading-snug">
+                    LAPORAN PERBAIKAN SARPRAS STEMGA
+                </h1>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                    Silakan masuk menggunakan akun Guru atau Admin Sarpras
+                </p>
+            </div>
 
-        function renderAll() {
-            const isAdmin = currentUser.role === 'admin';
-
-            // 1. Dashboard Stats
-            const totalBarangUnit = db.barang.reduce((s, b) => s + Number(b.jumlah || 0), 0);
-            const totalRusakAktif = db.kerusakan.filter(k => k.status !== 'Selesai').length;
-            const statsEl = document.getElementById('dashboardStats');
-            if (statsEl) {
-                statsEl.innerHTML = `
-                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-                        <div class="text-xs font-medium text-slate-500">Bangunan & Ruang</div>
-                        <div class="text-xl sm:text-2xl font-extrabold text-slate-800 mt-1">${db.bangunan.length} <span class="text-xs font-normal text-slate-400">Gdg</span> • ${db.ruang.length} <span class="text-xs font-normal text-slate-400">Rmg</span></div>
+            <form id="landingLoginForm" onsubmit="handleDatabaseLogin(event, 'landing')" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Username</label>
+                    <div class="relative">
+                        <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5"></i>
+                        <input type="text" id="landingUsername" placeholder="Masukkan username..." required autocomplete="username"
+                            class="w-full pl-10 pr-4 py-3 text-base sm:text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none bg-slate-50 focus:bg-white transition">
                     </div>
-                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-                        <div class="text-xs font-medium text-slate-500">Total Unit Barang</div>
-                        <div class="text-xl sm:text-2xl font-extrabold text-blue-600 mt-1">${totalBarangUnit} <span class="text-xs font-normal text-slate-400">Unit</span></div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Password</label>
+                    <div class="relative">
+                        <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5"></i>
+                        <input type="password" id="landingPassword" placeholder="Masukkan password..." required autocomplete="current-password"
+                            class="w-full pl-10 pr-4 py-3 text-base sm:text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none bg-slate-50 focus:bg-white transition">
                     </div>
-                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-                        <div class="text-xs font-medium text-slate-500">Laporan Perbaikan Aktif</div>
-                        <div class="text-xl sm:text-2xl font-extrabold text-amber-600 mt-1">${totalRusakAktif} <span class="text-xs font-normal text-slate-400">Laporan</span></div>
+                </div>
+                <button type="submit" id="btnLandingLoginSubmit" class="w-full py-3.5 bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white text-sm font-bold rounded-xl transition shadow-md flex items-center justify-center gap-2">
+                    <i data-lucide="log-in" class="w-4 h-4"></i>
+                    <span>Masuk Sekarang</span>
+                </button>
+            </form>
+
+            <div class="mt-5 pt-4 border-t border-slate-100 text-center space-y-2.5">
+                <button type="button" onclick="enterPublicMode()" class="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold rounded-xl transition flex items-center justify-center gap-1.5">
+                    <i data-lucide="eye" class="w-4 h-4 text-slate-500"></i>
+                    <span>Lihat Data Sarpras (Mode Umum / Tanpa Edit)</span>
+                </button>
+                <p class="text-[11px] text-slate-400">
+                    Akun Guru Default: <code class="text-slate-600 font-semibold">guru1</code> / <code class="text-slate-600 font-semibold">12345</code>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL LOGIN POPUP -->
+    <div id="loginModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-100 transform transition-all max-h-[92vh] overflow-y-auto">
+            <div class="w-12 h-1.5 bg-slate-200 rounded-full mx-auto mb-4 sm:hidden"></div>
+            <div class="flex justify-between items-start mb-4">
+                <div class="flex items-center gap-3">
+                    <img src="logo-stemga.jpg" alt="Logo STEMGA" onerror="this.onerror=null;this.src='https://placehold.co/80x80/16a34a/ffffff?text=STEMGA';" class="w-11 h-11 rounded-full object-cover border-2 border-emerald-500/30 shadow-sm bg-white">
+                    <div>
+                        <h3 class="text-base sm:text-lg font-extrabold text-slate-800 leading-tight">LAPORAN PERBAIKAN SARPRAS STEMGA</h3>
+                        <p class="text-[11px] text-slate-500 font-medium">SMK Muhammadiyah 3 Klaten Utara</p>
                     </div>
-                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-                        <div class="text-xs font-medium text-slate-500">Jadwal Perawatan</div>
-                        <div class="text-xl sm:text-2xl font-extrabold text-emerald-600 mt-1">${db.perawatan.length} <span class="text-xs font-normal text-slate-400">Agenda</span></div>
+                </div>
+                <button type="button" onclick="closeLoginModal()" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-xl bg-slate-100 sm:bg-transparent">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70">
+                <form id="unifiedLoginForm" onsubmit="handleDatabaseLogin(event, 'modal')" class="space-y-3.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Username</label>
+                        <input type="text" id="loginUsername" placeholder="Masukkan username..." required autocomplete="username" class="w-full px-3.5 py-2.5 text-base sm:text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none bg-white">
                     </div>
-                `;
-            }
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+                        <input type="password" id="loginPassword" placeholder="Masukkan password..." required autocomplete="current-password" class="w-full px-3.5 py-2.5 text-base sm:text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none bg-white">
+                    </div>
+                    <button type="submit" id="btnLoginSubmit" class="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl transition shadow-sm">
+                        Masuk ke Sistem
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
 
-            renderDashRekapBarang();
-
-            // Dashboard Lists
-            const dashKerusakan = document.getElementById('dashKerusakanList');
-            if (dashKerusakan) {
-                dashKerusakan.innerHTML = db.kerusakan.length === 0
-                    ? `<p class="text-xs text-slate-400 py-4 text-center">Belum ada laporan kerusakan.</p>`
-                    : db.kerusakan.slice(0, 4).map(k => `
-                        <div class="p-3 rounded-xl border border-slate-100 bg-slate-50 flex justify-between items-start gap-2">
-                            <div>
-                                <div class="text-xs font-bold text-slate-800">${k.lokasi}</div>
-                                <div class="text-[11px] text-slate-600 line-clamp-1 mt-0.5">${k.deskripsi}</div>
-                                <div class="text-[10px] text-slate-400 mt-1">Pelapor: ${k.pelapor} • ${k.tanggal || ''}</div>
-                            </div>
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${k.status === 'Selesai' ? 'bg-emerald-100 text-emerald-700' : k.status === 'Diproses' ? 'bg-blue-100 text-blue-700' : 'bg-amber-100 text-amber-700'}">${k.status}</span>
-                        </div>
-                    `).join('');
-            }
-
-            const dashPerawatan = document.getElementById('dashPerawatanList');
-            if (dashPerawatan) {
-                dashPerawatan.innerHTML = db.perawatan.length === 0
-                    ? `<p class="text-xs text-slate-400 py-4 text-center">Belum ada jadwal perawatan.</p>`
-                    : db.perawatan.slice(0, 4).map(p => `
-                        <div class="p-3 rounded-xl border border-slate-100 bg-slate-50 flex justify-between items-start gap-2">
-                            <div>
-                                <div class="text-xs font-bold text-slate-800">${p.objek}</div>
-                                <div class="text-[11px] text-slate-600 mt-0.5">${p.rencana}</div>
-                                <div class="text-[10px] text-slate-400 mt-1">Jadwal: ${p.tanggal}</div>
-                            </div>
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${p.status === 'Selesai' ? 'bg-emerald-100 text-emerald-700' : 'bg-indigo-100 text-indigo-700'}">${p.status}</span>
-                        </div>
-                    `).join('');
-            }
-
-            // 2. Table Tanah
-            const tTanah = document.getElementById('table-tanah');
-            if (tTanah) {
-                tTanah.innerHTML = db.tanah.length === 0
-                    ? `<tr><td colspan="7" class="py-6 text-center text-slate-400">Belum ada data tanah.</td></tr>`
-                    : db.tanah.map((t, idx) => `
-                        <tr class="hover:bg-slate-50">
-                            <td class="py-3 px-3.5 font-medium">${idx + 1}</td>
-                            <td class="py-3 px-3.5 font-semibold text-slate-800">${t.no_sertifikat}</td>
-                            <td class="py-3 px-3.5">${t.asal}</td>
-                            <td class="py-3 px-3.5">${t.tahun}</td>
-                            <td class="py-3 px-3.5">${formatRupiah(t.harga_perolehan)}</td>
-                            <td class="py-3 px-3.5 font-semibold text-emerald-700">${formatRupiah(t.harga_sekarang)}</td>
-                            ${isAdmin ? `
-                                <td class="py-3 px-3.5 text-center space-x-1">
-                                    <button onclick="openFormModal('tanah', ${t.id})" class="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg"><i data-lucide="edit-2" class="w-4 h-4"></i></button>
-                                    <button onclick="confirmDelete('tanah', ${t.id}, '${t.no_sertifikat}')" class="p-1.5 text-red-600 hover:bg-red-50 rounded-lg"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-                                </td>
-                            ` : ''}
-                        </tr>
-                    `).join('');
-            }
-
-            // 3. Table Bangunan
-            const tBangunan = document.getElementById('table-bangunan');
-            if (tBangunan) {
-                tBangunan.innerHTML = db.bangunan.length === 0
-                    ? `<tr><td colspan="4" class="py-6 text-center text-slate-400">Belum ada data bangunan.</td></tr>`
-                    : db.bangunan.map((b, idx) => `
-                        <tr class="hover:bg-slate-50">
-                            <td class="py-3 px-3.5">${idx + 1}</td>
-                            <td class="py-3 px-3.5"><span class="px-2 py-0.5 bg-blue-50 text-blue-700 font-mono font-bold rounded text-xs">${b.kode}</span></td>
-                            <td class="py-3 px-3.5 font-semibold text-slate-800">${b.nama}</td>
-                            ${isAdmin ? `
-                                <td class="py-3 px-3.5 text-center space-x-1">
-                                    <button onclick="openFormModal('bangunan', ${b.id})" class="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg"><i data-lucide="edit-2" class="w-4 h-4"></i></button>
-                                    <button onclick="confirmDelete('bangunan', ${b.id}, '${b.nama}')" class="p-1.5 text-red-600 hover:bg-red-50 rounded-lg"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-                                </td>
-                            ` : ''}
-                        </tr>
-                    `).join('');
-            }
-
-            // 4. Table Ruang & Filter Ruang
-            const filterRuangSelect = document.getElementById('filterBarangRuang');
-            if (filterRuangSelect) {
-                const currentFilter = filterRuangSelect.value;
-                filterRuangSelect.innerHTML = `<option value="">Semua Ruang</option>` +
-                    db.ruang.map(r => `<option value="${r.id}" ${currentFilter == r.id ? 'selected' : ''}>${r.kode} - ${r.nama}</option>`).join('');
-            }
-
-            const tRuang = document.getElementById('table-ruang');
-            if (tRuang) {
-                tRuang.innerHTML = db.ruang.length === 0
-                    ? `<tr><td colspan="8" class="py-6 text-center text-slate-400">Belum ada data ruang.</td></tr>`
-                    : db.ruang.map((r, idx) => {
-                        const b = getBangunanById(r.bangunan_id);
-                        return `
-                            <tr class="hover:bg-slate-50">
-                                <td class="py-3 px-3.5">${idx + 1}</td>
-                                <td class="py-3 px-3.5"><span class="px-2 py-0.5 bg-indigo-50 text-indigo-700 font-mono font-bold rounded text-xs">${r.kode}</span></td>
-                                <td class="py-3 px-3.5 font-semibold text-slate-800">${r.nama}</td>
-                                <td class="py-3 px-3.5 text-slate-600">${b ? b.nama : '-'}</td>
-                                <td class="py-3 px-3.5">${r.tahun}</td>
-                                <td class="py-3 px-3.5">${formatRupiah(r.harga_perolehan)}</td>
-                                <td class="py-3 px-3.5">${r.asal}</td>
-                                ${isAdmin ? `
-                                    <td class="py-3 px-3.5 text-center space-x-1">
-                                        <button onclick="openFormModal('ruang', ${r.id})" class="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg"><i data-lucide="edit-2" class="w-4 h-4"></i></button>
-                                        <button onclick="confirmDelete('ruang', ${r.id}, '${r.nama}')" class="p-1.5 text-red-600 hover:bg-red-50 rounded-lg"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-                                    </td>
-                                ` : ''}
-                            </tr>
-                        `;
-                    }).join('');
-            }
-
-            // 5. Table Barang
-            renderTableBarang();
-
-            // 6. Grid Kerusakan (Laporan Perbaikan)
-            const gKerusakan = document.getElementById('grid-kerusakan');
-            if (gKerusakan) {
-                gKerusakan.innerHTML = db.kerusakan.length === 0
-                    ? `<div class="col-span-full py-10 text-center text-slate-400 text-sm">Belum ada laporan perbaikan sarana & prasarana.</div>`
-                    : db.kerusakan.map(k => `
-                        <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 flex flex-col justify-between gap-3">
-                            <div>
-                                <div class="flex justify-between items-start gap-2 mb-2">
-                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${k.status === 'Selesai' ? 'bg-emerald-100 text-emerald-700' : k.status === 'Diproses' ? 'bg-blue-100 text-blue-700' : 'bg-amber-100 text-amber-700'}">${k.status}</span>
-                                    <span class="text-[11px] text-slate-400">${k.tanggal || ''}</span>
-                                </div>
-                                <h4 class="font-bold text-sm text-slate-800">${k.lokasi}</h4>
-                                ${k.barang_info && k.barang_info !== '-' ? `<p class="text-[11px] font-medium text-blue-700 mt-0.5">${k.barang_info}</p>` : ''}
-                                <p class="text-xs text-slate-600 mt-2 bg-white p-2.5 rounded-xl border border-slate-100">${k.deskripsi}</p>
-                                ${k.catatan_admin ? `<p class="text-[11px] text-emerald-700 mt-2 font-medium"><strong>Tindak Lanjut:</strong> ${k.catatan_admin}</p>` : ''}
-                            </div>
-                            <div class="pt-2.5 border-t border-slate-200/70 flex items-center justify-between text-[11px] text-slate-500">
-                                <span>Pelapor: <strong>${k.pelapor}</strong></span>
-                                ${isAdmin ? `
-                                    <div class="space-x-1">
-                                        <button onclick="openFormModal('kerusakan', ${k.id})" class="px-2 py-1 bg-blue-50 text-blue-600 font-semibold rounded-lg hover:bg-blue-100">Tindak Lanjuti</button>
-                                        <button onclick="confirmDelete('kerusakan', ${k.id}, '${k.lokasi}')" class="p-1 text-red-600 hover:bg-red-50 rounded-lg"><i data-lucide="trash-2" class="w-3.5 h-3.5 inline"></i></button>
-                                    </div>
-                                ` : ''}
-                            </div>
-                        </div>
-                    `).join('');
-            }
-
-            // 7. Table Perawatan
-            const tPerawatan = document.getElementById('table-perawatan');
-            if (tPerawatan) {
-                tPerawatan.innerHTML = db.perawatan.length === 0
-                    ? `<tr><td colspan="7" class="py-6 text-center text-slate-400">Belum ada jadwal perawatan.</td></tr>`
-                    : db.perawatan.map((p, idx) => `
-                        <tr class="hover:bg-slate-50">
-                            <td class="py-3 px-3.5">${idx + 1}</td>
-                            <td class="py-3 px-3.5 font-semibold text-slate-800">${p.objek}</td>
-                            <td class="py-3 px-3.5">${p.rencana}</td>
-                            <td class="py-3 px-3.5">${p.tanggal}</td>
-                            <td class="py-3 px-3.5 text-slate-600">${p.tindak_lanjut || '-'}</td>
-                            <td class="py-3 px-3.5">
-                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${p.status === 'Selesai' ? 'bg-emerald-100 text-emerald-700' : 'bg-indigo-100 text-indigo-700'}">${p.status}</span>
-                            </td>
-                            ${isAdmin ? `
-                                <td class="py-3 px-3.5 text-center space-x-1">
-                                    <button onclick="openFormModal('perawatan', ${p.id})" class="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg"><i data-lucide="edit-2" class="w-4 h-4"></i></button>
-                                    <button onclick="confirmDelete('perawatan', ${p.id}, '${p.objek}')" class="p-1.5 text-red-600 hover:bg-red-50 rounded-lg"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-                                </td>
-                            ` : ''}
-                        </tr>
-                    `).join('');
-            }
-
-            // 8. Rekap Aset
-            renderRekapAset();
-
-            // 9. Kelola Akun
-            const tAkun = document.getElementById('table-akun');
-            if (tAkun && isAdmin) {
-                tAkun.innerHTML = db.users.length === 0
-                    ? `<tr><td colspan="6" class="py-6 text-center text-slate-400">Belum ada akun tambahan di database (Default aktif: admin / admin123 dan guru1 / 12345).</td></tr>`
-                    : db.users.map((u, idx) => `
-                        <tr class="hover:bg-slate-50">
-                            <td class="py-3 px-3.5">${idx + 1}</td>
-                            <td class="py-3 px-3.5 font-semibold text-slate-800">${u.nama_lengkap}</td>
-                            <td class="py-3 px-3.5 font-mono text-xs">${u.username}</td>
-                            <td class="py-3 px-3.5 font-mono text-xs text-slate-500">${u.password}</td>
-                            <td class="py-3 px-3.5">
-                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase ${u.role === 'admin' ? 'bg-blue-100 text-blue-700' : 'bg-amber-100 text-amber-700'}">${u.role}</span>
-                            </td>
-                            <td class="py-3 px-3.5 text-center space-x-1">
-                                <button onclick="openFormModal('akun', ${u.id})" class="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg"><i data-lucide="edit-2" class="w-4 h-4"></i></button>
-                                <button onclick="confirmDelete('users_sapras', ${u.id}, '${u.nama_lengkap}')" class="p-1.5 text-red-600 hover:bg-red-50 rounded-lg"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-                            </td>
-                        </tr>
-                    `).join('');
-            }
-
-            if (window.lucide) lucide.createIcons();
-        }
-
-        function renderTableBarang() {
-            const tbody = document.getElementById('table-barang');
-            if (!tbody) return;
-            const isAdmin = currentUser.role === 'admin';
-            const search = (document.getElementById('filterBarangSearch')?.value || '').toLowerCase();
-            const ruangId = document.getElementById('filterBarangRuang')?.value || '';
-            const kategori = document.getElementById('filterBarangKategori')?.value || '';
-
-            const filtered = db.barang.filter(b => {
-                const matchSearch = (b.jenis || '').toLowerCase().includes(search) || (b.kode || '').toLowerCase().includes(search);
-                const matchRuang = !ruangId || b.ruang_id == ruangId;
-                const matchKat = !kategori || b.kategori === kategori;
-                return matchSearch && matchRuang && matchKat;
-            });
-
-            if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="9" class="py-6 text-center text-slate-400">Tidak ada data barang yang cocok.</td></tr>`;
-                return;
-            }
-
-            tbody.innerHTML = filtered.map((b, idx) => {
-                const ruang = getRuangById(b.ruang_id);
-                return `
-                    <tr class="hover:bg-slate-50">
-                        <td class="py-3 px-3.5">${idx + 1}</td>
-                        <td class="py-3 px-3.5"><span class="font-mono text-[11px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded">${b.kode}</span></td>
-                        <td class="py-3 px-3.5"><span class="font-semibold text-xs">${b.kategori}</span></td>
-                        <td class="py-3 px-3.5 font-semibold text-slate-800">${b.jenis}</td>
-                        <td class="py-3 px-3.5 text-slate-600">${ruang ? ruang.nama : '-'}</td>
-                        <td class="py-3 px-3.5 text-center font-bold">${b.jumlah}</td>
-                        <td class="py-3 px-3.5 text-xs text-slate-500">${b.asal} (${b.tahun})</td>
-                        <td class="py-3 px-3.5 font-medium">${formatRupiah(b.harga)}</td>
-                        ${isAdmin ? `
-                            <td class="py-3 px-3.5 text-center whitespace-nowrap space-x-1">
-                                <button onclick="openBarcodeModal(${b.id})" title="Cetak Barcode" class="p-1.5 text-slate-700 hover:bg-slate-200 rounded-lg"><i data-lucide="qr-code" class="w-4 h-4"></i></button>
-                                <button onclick="openFormModal('barang', ${b.id})" title="Edit" class="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg"><i data-lucide="edit-2" class="w-4 h-4"></i></button>
-                                <button onclick="confirmDelete('barang', ${b.id}, '${b.jenis}')" title="Hapus" class="p-1.5 text-red-600 hover:bg-red-50 rounded-lg"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-                            </td>
-                        ` : ''}
-                    </tr>
-                `;
-            }).join('');
-            if (window.lucide) lucide.createIcons();
-        }
-
-        function renderRekapAset() {
-            const valSummary = document.getElementById('reportValuationSummary');
-            const tJenis = document.getElementById('table-rekap-jenis');
-            const tRuang = document.getElementById('table-rekap-ruang');
-            if (!valSummary || !tJenis || !tRuang) return;
-
-            const totalTanah = db.tanah.reduce((s, t) => s + Number(t.harga_sekarang || 0), 0);
-            const totalRuang = db.ruang.reduce((s, r) => s + Number(r.harga_perolehan || 0), 0);
-            const totalBarang = db.barang.reduce((s, b) => s + Number(b.harga || 0), 0);
-            const grandTotal = totalTanah + totalRuang + totalBarang;
-
-            valSummary.innerHTML = `
-                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-                    <div class="text-[11px] text-slate-500 font-medium">Nilai Tanah</div>
-                    <div class="text-sm sm:text-base font-bold text-slate-800 mt-1">${formatRupiah(totalTanah)}</div>
-                </div>
-                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-                    <div class="text-[11px] text-slate-500 font-medium">Nilai Bangunan/Ruang</div>
-                    <div class="text-sm sm:text-base font-bold text-slate-800 mt-1">${formatRupiah(totalRuang)}</div>
-                </div>
-                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-                    <div class="text-[11px] text-slate-500 font-medium">Nilai Barang</div>
-                    <div class="text-sm sm:text-base font-bold text-blue-700 mt-1">${formatRupiah(totalBarang)}</div>
-                </div>
-                <div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200">
-                    <div class="text-[11px] text-indigo-700 font-semibold">Total Kekayaan Aset</div>
-                    <div class="text-sm sm:text-base font-extrabold text-indigo-900 mt-1">${formatRupiah(grandTotal)}</div>
-                </div>
-            `;
-
-            const rekapJenis = computeRekapBarangPerJenis();
-            document.getElementById('rekapJenisBadge').textContent = `${rekapJenis.length} Jenis`;
-            tJenis.innerHTML = rekapJenis.length === 0
-                ? `<tr><td colspan="4" class="py-4 text-center text-slate-400">Belum ada data.</td></tr>`
-                : rekapJenis.map(item => `
-                    <tr>
-                        <td class="py-2.5 px-3.5 font-semibold text-slate-800">${item.jenis}</td>
-                        <td class="py-2.5 px-3.5 text-center font-bold text-blue-600">${item.totalUnit}</td>
-                        <td class="py-2.5 px-3.5 text-slate-500">${item.sebaranText}</td>
-                        <td class="py-2.5 px-3.5 text-right font-medium">${formatRupiah(item.totalHarga)}</td>
-                    </tr>
-                `).join('');
-
-            document.getElementById('rekapRuangBadge').textContent = `${db.ruang.length} Ruang`;
-            tRuang.innerHTML = db.ruang.length === 0
-                ? `<tr><td colspan="4" class="py-4 text-center text-slate-400">Belum ada data ruang.</td></tr>`
-                : db.ruang.map(r => {
-                    const b = getBangunanById(r.bangunan_id);
-                    const items = db.barang.filter(it => it.ruang_id == r.id);
-                    const totalUnit = items.reduce((s, it) => s + Number(it.jumlah || 0), 0);
-                    const totalNilai = items.reduce((s, it) => s + Number(it.harga || 0), 0);
-                    return `
-                        <tr>
-                            <td class="py-2.5 px-3.5">
-                                <div class="font-semibold text-slate-800">${r.nama}</div>
-                                <div class="text-[10px] text-slate-400">${b ? b.nama : '-'}</div>
-                            </td>
-                            <td class="py-2.5 px-3.5 text-center">${items.length}</td>
-                            <td class="py-2.5 px-3.5 text-center font-bold text-emerald-700">${totalUnit}</td>
-                            <td class="py-2.5 px-3.5 text-right font-medium">${formatRupiah(totalNilai)}</td>
-                        </tr>
-                    `;
-                }).join('');
-        }
-
-        // ==================== INISIALISASI SAAT HALAMAN DIBUKA ====================
-        window.addEventListener('DOMContentLoaded', async () => {
-            if (window.lucide) lucide.createIcons();
-
-            const isGuestViewed = sessionStorage.getItem('simsapras_guest_viewed') === 'true';
-            if (savedSession || isGuestViewed) {
-                hideLandingScreen();
-            } else {
-                showLandingScreen();
-            }
-
-            applyRoleUI();
-            if (savedSession && savedSession.role === 'guru') {
-                switchTab('kerusakan');
-            }
-            await syncFromCloud(false);
-        });
-    </script>
-</body>
-</html>
+    <!-- MODAL FORM DINAMIS -->
+    <div id="formModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
+        <div class="bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl max-w-lg w-full p-5 sm:p-6 border border-slate-100 sm:my-8 max-h-[92vh] overflow-y-auto">
+            <div class="w-12 h-1.5 bg-slate-200 rounded-full mx-auto mb-3 sm:hidden"></div>
+            <div class="flex justify-between items-center pb-3 border-b border-slate-100 mb-4">
+                <h3 id="modalTitle" class="text-base sm:text-lg font-bold text-slate-800">Form Data</h3>
+                <button type="button" onclick="closeFormModal()" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-xl bg-slate-100 sm:bg-transparent">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="dynamicForm" onsubmit="handleFormSubmit(event)" class="space-y-4">
+                <div id="formFields" class="space-y-3"></div>
+                <div class="flex gap-2.5 pt-4 border-t border-slate
