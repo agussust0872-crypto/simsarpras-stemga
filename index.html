@@ -7,23 +7,38 @@
     <link rel="icon" type="image/jpeg" href="logo-stemga.jpg">
     <title>SIMSAPRAS-STEMGA | SMK Muhammadiyah 3 Klaten Utara</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
-        body { font-family: 'Inter', sans-serif; }
-        .tab-active { background-color: #2563eb; color: #fff; box-shadow: 0 4px 10px -1px rgba(37,99,235,0.25); }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #0f172a;
+            background-image:
+                linear-gradient(180deg, rgba(15, 23, 42, 0.78) 0%, rgba(30, 58, 138, 0.72) 55%, rgba(241, 245, 249, 0.94) 100%),
+                url('gedung-stemga.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+        .tab-active {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            color: #fff;
+            box-shadow: 0 6px 14px -3px rgba(37, 99, 235, 0.35);
+        }
+        tbody tr { transition: background-color 0.15s ease; }
+        tbody tr:hover { background-color: #f8fafc; }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col pb-10">
+<body class="text-slate-800 min-h-screen flex flex-col pb-12">
 
     <!-- HALAMAN KHUSUS LOGIN GURU (/login guru atau #login-guru) -->
     <div id="guruLoginPage" class="hidden fixed inset-0 bg-gradient-to-br from-blue-950 via-slate-900 to-indigo-950 z-50 flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 sm:p-8 border border-slate-100 my-auto">
             <div class="flex flex-col items-center text-center mb-6">
-                <div class="w-20 h-20 rounded-full p-1 bg-gradient-to-tr from-emerald-600 to-amber-400 shadow-md mb-3">
+                <div class="w-20 h-20 rounded-full p-1 bg-gradient-to-tr from-emerald-600 via-amber-400 to-blue-600 shadow-lg mb-3">
                     <img src="logo-stemga.jpg" alt="Logo STEMGA" onerror="this.onerror=null;this.src='https://placehold.co/100x100/16a34a/ffffff?text=STEMGA';" class="w-full h-full rounded-full object-cover bg-white">
                 </div>
                 <span class="text-[11px] font-bold uppercase tracking-widest text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200 mb-2">
@@ -48,7 +63,7 @@
                     <input type="password" id="guruPagePassword" placeholder="Masukkan password..." required autocomplete="current-password"
                         class="w-full px-4 py-3 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-600 outline-none bg-slate-50 focus:bg-white">
                 </div>
-                <button type="submit" id="btnGuruPageSubmit" class="w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl transition shadow-md flex items-center justify-center gap-2 cursor-pointer">
+                <button type="submit" id="btnGuruPageSubmit" class="w-full py-3.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-sm font-bold rounded-xl transition shadow-md flex items-center justify-center gap-2 cursor-pointer">
                     <i data-lucide="log-in" class="w-4 h-4"></i>
                     <span>Masuk Sekarang</span>
                 </button>
@@ -151,24 +166,26 @@
     </div>
 
     <!-- HEADER -->
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-20">
+    <header class="bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-20">
         <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
             <div class="flex items-center gap-3 min-w-0">
-                <img src="logo-stemga.jpg" alt="Logo STEMGA" onerror="this.onerror=null;this.src='https://placehold.co/80x80/16a34a/ffffff?text=STEMGA';" class="w-10 h-10 rounded-full object-cover border border-slate-200 shrink-0">
+                <div class="w-10 h-10 rounded-full p-0.5 bg-gradient-to-tr from-emerald-600 to-amber-400 shrink-0">
+                    <img src="logo-stemga.jpg" alt="Logo STEMGA" onerror="this.onerror=null;this.src='https://placehold.co/80x80/16a34a/ffffff?text=STEMGA';" class="w-full h-full rounded-full object-cover bg-white">
+                </div>
                 <div class="min-w-0">
-                    <h1 class="font-extrabold text-slate-800 text-sm sm:text-base truncate">SIMSAPRAS-STEMGA</h1>
+                    <h1 class="font-extrabold text-slate-900 text-sm sm:text-base truncate">SIMSAPRAS-STEMGA</h1>
                     <p id="headerSubtitle" class="text-[11px] text-slate-500 truncate">SMK Muhammadiyah 3 Klaten Utara • Mode Umum</p>
                 </div>
             </div>
 
             <div class="flex items-center gap-2 shrink-0">
-                <span id="userStatusBadge" class="hidden sm:inline-flex px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+                <span id="userStatusBadge" class="hidden sm:inline-flex px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">
                     Mode Umum
                 </span>
-                <button type="button" id="btnOpenGuruLogin" onclick="goToGuruLoginPage()" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-xs font-bold transition cursor-pointer">
+                <button type="button" id="btnOpenGuruLogin" onclick="goToGuruLoginPage()" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-xs font-bold transition shadow-xs cursor-pointer">
                     Login Guru
                 </button>
-                <button type="button" id="btnOpenAdminLogin" onclick="openLoginModal('admin')" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition cursor-pointer">
+                <button type="button" id="btnOpenAdminLogin" onclick="openLoginModal('admin')" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition shadow-xs cursor-pointer">
                     Login Admin
                 </button>
                 <button type="button" id="btnLogout" onclick="logoutUser()" class="hidden px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 rounded-xl text-xs font-bold transition cursor-pointer">
@@ -180,18 +197,8 @@
 
     <!-- KONTEN UTAMA -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-5 space-y-5">
-        <div id="publicBanner" class="bg-blue-50 border border-blue-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="text-xs sm:text-sm text-blue-900">
-                <strong>Mode Umum Aktif:</strong> Anda dapat melihat rekap data sarana & prasarana STEMGA (tanpa edit). Untuk login guru, akses <code class="bg-white px-1.5 py-0.5 rounded border border-blue-200 font-semibold">/login guru</code> atau klik <strong>Login Guru</strong>.
-            </div>
-            <div class="flex gap-2 shrink-0">
-                <button type="button" onclick="openLoginModal('admin')" class="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl cursor-pointer">Login Admin</button>
-                <button type="button" onclick="goToGuruLoginPage()" class="px-3.5 py-2 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-xl cursor-pointer">Login Guru</button>
-            </div>
-        </div>
-
         <!-- TAB NAVIGASI LENGKAP -->
-        <nav class="flex gap-1.5 overflow-x-auto pb-1 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-xs">
+        <nav class="flex gap-1.5 overflow-x-auto pb-1 bg-white/95 backdrop-blur-md p-1.5 rounded-2xl border border-slate-200 shadow-xs">
             <button type="button" onclick="switchTab('dasbor')" data-tab="dasbor" class="tab-btn tab-active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap cursor-pointer">Dasbor</button>
             <button type="button" onclick="switchTab('tanah')" data-tab="tanah" class="admin-only hidden tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap cursor-pointer">1. Tanah</button>
             <button type="button" onclick="switchTab('bangunan')" data-tab="bangunan" class="admin-only hidden tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap cursor-pointer">2. Bangunan</button>
@@ -208,7 +215,7 @@
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-4" id="statsGrid"></div>
 
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+                <div class="lg:col-span-2 bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200 p-5 shadow-xs">
                     <div class="flex items-center justify-between mb-3">
                         <div>
                             <h2 class="text-sm sm:text-base font-bold text-slate-800">Jumlah Unit Barang per Kategori</h2>
@@ -221,7 +228,7 @@
                     </div>
                 </div>
 
-                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+                <div class="bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200 p-5 shadow-xs">
                     <div class="flex items-center justify-between mb-3">
                         <div>
                             <h2 class="text-sm sm:text-base font-bold text-slate-800">Status Laporan Perbaikan</h2>
@@ -235,7 +242,7 @@
                 </div>
             </div>
 
-            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs">
+            <div class="bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs">
                 <h3 class="text-sm font-bold text-slate-800 mb-1">Ringkasan Data Sarpras</h3>
                 <p id="dasborInfoText" class="text-xs text-slate-500">Data ditampilkan dalam mode baca bagi pengunjung umum.</p>
             </div>
@@ -243,7 +250,7 @@
 
         <!-- 1. TANAH -->
         <section id="view-tanah" class="tab-view hidden space-y-4">
-            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+            <div class="bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200 p-5 shadow-xs">
                 <div class="flex justify-between items-center mb-4">
                     <h2 class="text-lg font-bold text-slate-800">Data Tanah</h2>
                     <button type="button" onclick="openFormModal('tanah')" class="admin-only hidden px-4 py-2 bg-blue-600 text-white text-xs font-bold rounded-xl cursor-pointer">+ Tambah Tanah</button>
@@ -251,7 +258,7 @@
                 <div class="overflow-x-auto rounded-xl border border-slate-200">
                     <table class="w-full text-left border-collapse text-xs sm:text-sm">
                         <thead><tr class="bg-slate-50 border-b text-xs text-slate-600 uppercase"><th class="py-3 px-3.5">No</th><th class="py-3 px-3.5">Sertifikat</th><th class="py-3 px-3.5">Asal</th><th class="py-3 px-3.5">Tahun</th><th class="py-3 px-3.5">Harga Sekarang</th><th class="py-3 px-3.5 text-center">Aksi</th></tr></thead>
-                        <tbody id="tanahTableBody" class="divide-y divide-slate-200"></tbody>
+                        <tbody id="tanahTableBody" class="divide-y divide-slate-200 bg-white"></tbody>
                     </table>
                 </div>
             </div>
@@ -259,7 +266,7 @@
 
         <!-- 2. BANGUNAN -->
         <section id="view-bangunan" class="tab-view hidden space-y-4">
-            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+            <div class="bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200 p-5 shadow-xs">
                 <div class="flex justify-between items-center mb-4">
                     <h2 class="text-lg font-bold text-slate-800">Data Bangunan</h2>
                     <button type="button" onclick="openFormModal('bangunan')" class="admin-only hidden px-4 py-2 bg-blue-600 text-white text-xs font-bold rounded-xl cursor-pointer">+ Tambah Bangunan</button>
@@ -267,7 +274,7 @@
                 <div class="overflow-x-auto rounded-xl border border-slate-200">
                     <table class="w-full text-left border-collapse text-xs sm:text-sm">
                         <thead><tr class="bg-slate-50 border-b text-xs text-slate-600 uppercase"><th class="py-3 px-3.5">No</th><th class="py-3 px-3.5">Kode</th><th class="py-3 px-3.5">Nama Bangunan</th><th class="py-3 px-3.5 text-center">Aksi</th></tr></thead>
-                        <tbody id="bangunanTableBody" class="divide-y divide-slate-200"></tbody>
+                        <tbody id="bangunanTableBody" class="divide-y divide-slate-200 bg-white"></tbody>
                     </table>
                 </div>
             </div>
@@ -275,7 +282,7 @@
 
         <!-- 3. RUANG -->
         <section id="view-ruang" class="tab-view hidden space-y-4">
-            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+            <div class="bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200 p-5 shadow-xs">
                 <div class="flex justify-between items-center mb-4">
                     <h2 class="text-lg font-bold text-slate-800">Data Ruang</h2>
                     <button type="button" onclick="openFormModal('ruang')" class="admin-only hidden px-4 py-2 bg-blue-600 text-white text-xs font-bold rounded-xl cursor-pointer">+ Tambah Ruang</button>
@@ -283,7 +290,7 @@
                 <div class="overflow-x-auto rounded-xl border border-slate-200">
                     <table class="w-full text-left border-collapse text-xs sm:text-sm">
                         <thead><tr class="bg-slate-50 border-b text-xs text-slate-600 uppercase"><th class="py-3 px-3.5">No</th><th class="py-3 px-3.5">Kode</th><th class="py-3 px-3.5">Nama Ruang</th><th class="py-3 px-3.5">Bangunan</th><th class="py-3 px-3.5">Tahun</th><th class="py-3 px-3.5 text-center">Aksi</th></tr></thead>
-                        <tbody id="ruangTableBody" class="divide-y divide-slate-200"></tbody>
+                        <tbody id="ruangTableBody" class="divide-y divide-slate-200 bg-white"></tbody>
                     </table>
                 </div>
             </div>
@@ -291,7 +298,7 @@
 
         <!-- 4. BARANG -->
         <section id="view-barang" class="tab-view hidden space-y-4">
-            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+            <div class="bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200 p-5 shadow-xs">
                 <div class="flex justify-between items-center mb-4">
                     <h2 class="text-lg font-bold text-slate-800">Data Barang Inventaris</h2>
                     <button type="button" onclick="openFormModal('barang')" class="admin-only hidden px-4 py-2 bg-blue-600 text-white text-xs font-bold rounded-xl cursor-pointer">+ Tambah Barang</button>
@@ -299,7 +306,7 @@
                 <div class="overflow-x-auto rounded-xl border border-slate-200">
                     <table class="w-full text-left border-collapse text-xs sm:text-sm">
                         <thead><tr class="bg-slate-50 border-b text-xs text-slate-600 uppercase"><th class="py-3 px-3.5">No</th><th class="py-3 px-3.5">Kode</th><th class="py-3 px-3.5">Nama Barang</th><th class="py-3 px-3.5">Ruang</th><th class="py-3 px-3.5 text-center">Jumlah</th><th class="py-3 px-3.5">Tahun</th><th class="admin-only hidden py-3 px-3.5 text-center">Aksi</th></tr></thead>
-                        <tbody id="barangTableBody" class="divide-y divide-slate-200"></tbody>
+                        <tbody id="barangTableBody" class="divide-y divide-slate-200 bg-white"></tbody>
                     </table>
                 </div>
             </div>
@@ -307,7 +314,7 @@
 
         <!-- 5. LAPORAN PERBAIKAN -->
         <section id="view-laporan" class="tab-view hidden space-y-4">
-            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+            <div class="bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200 p-5 shadow-xs">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
                     <div>
                         <h2 class="text-lg font-bold text-slate-800">Laporan Perbaikan Sarpras STEMGA</h2>
@@ -323,7 +330,7 @@
 
         <!-- 6. PERAWATAN -->
         <section id="view-perawatan" class="tab-view hidden space-y-4">
-            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+            <div class="bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200 p-5 shadow-xs">
                 <div class="flex justify-between items-center mb-4">
                     <h2 class="text-lg font-bold text-slate-800">Jadwal Perawatan</h2>
                     <button type="button" onclick="openFormModal('perawatan')" class="admin-only hidden px-4 py-2 bg-emerald-600 text-white text-xs font-bold rounded-xl cursor-pointer">+ Tambah Jadwal</button>
@@ -331,7 +338,7 @@
                 <div class="overflow-x-auto rounded-xl border border-slate-200">
                     <table class="w-full text-left border-collapse text-xs sm:text-sm">
                         <thead><tr class="bg-slate-50 border-b text-xs text-slate-600 uppercase"><th class="py-3 px-3.5">No</th><th class="py-3 px-3.5">Objek</th><th class="py-3 px-3.5">Rencana</th><th class="py-3 px-3.5">Tanggal</th><th class="py-3 px-3.5">Status</th><th class="py-3 px-3.5 text-center">Aksi</th></tr></thead>
-                        <tbody id="perawatanTableBody" class="divide-y divide-slate-200"></tbody>
+                        <tbody id="perawatanTableBody" class="divide-y divide-slate-200 bg-white"></tbody>
                     </table>
                 </div>
             </div>
@@ -339,7 +346,7 @@
 
         <!-- 7. REKAP & CETAK -->
         <section id="view-rekap" class="tab-view hidden space-y-4">
-            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+            <div class="bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
                 <div class="flex flex-wrap justify-between items-center gap-3">
                     <h2 class="text-lg font-bold text-slate-800">Rekapitulasi & Cetak Aset</h2>
                     <div class="flex gap-2">
@@ -350,7 +357,7 @@
                 <div class="overflow-x-auto rounded-xl border border-slate-200">
                     <table class="w-full text-left border-collapse text-xs sm:text-sm">
                         <thead><tr class="bg-slate-50 border-b text-xs text-slate-600 uppercase"><th class="py-3 px-3.5">Jenis Barang</th><th class="py-3 px-3.5 text-center">Total Unit</th><th class="py-3 px-3.5">Sebaran Ruang</th><th class="py-3 px-3.5 text-right">Total Nilai</th></tr></thead>
-                        <tbody id="rekapTableBody" class="divide-y divide-slate-200"></tbody>
+                        <tbody id="rekapTableBody" class="divide-y divide-slate-200 bg-white"></tbody>
                     </table>
                 </div>
             </div>
@@ -358,7 +365,7 @@
 
         <!-- 8. KELOLA AKUN -->
         <section id="view-akun" class="tab-view hidden space-y-4">
-            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+            <div class="bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200 p-5 shadow-xs">
                 <div class="flex justify-between items-center mb-4">
                     <h2 class="text-lg font-bold text-slate-800">Kelola Akun Guru & Admin</h2>
                     <button type="button" onclick="openFormModal('akun')" class="px-4 py-2 bg-blue-600 text-white text-xs font-bold rounded-xl cursor-pointer">+ Tambah Akun</button>
@@ -366,7 +373,7 @@
                 <div class="overflow-x-auto rounded-xl border border-slate-200">
                     <table class="w-full text-left border-collapse text-xs sm:text-sm">
                         <thead><tr class="bg-slate-50 border-b text-xs text-slate-600 uppercase"><th class="py-3 px-3.5">No</th><th class="py-3 px-3.5">Nama</th><th class="py-3 px-3.5">Username</th><th class="py-3 px-3.5">Password</th><th class="py-3 px-3.5">Role</th><th class="py-3 px-3.5 text-center">Aksi</th></tr></thead>
-                        <tbody id="akunTableBody" class="divide-y divide-slate-200"></tbody>
+                        <tbody id="akunTableBody" class="divide-y divide-slate-200 bg-white"></tbody>
                     </table>
                 </div>
             </div>
@@ -526,7 +533,6 @@
                     ? 'Mode Guru aktif: buat dan pantau laporan perbaikan sarana & prasarana.'
                     : 'Data ditampilkan dalam mode baca (tanpa edit/hapus) bagi pengunjung umum.';
 
-            document.getElementById('publicBanner').classList.toggle('hidden', loggedIn);
             document.getElementById('btnOpenGuruLogin').classList.toggle('hidden', loggedIn);
             document.getElementById('btnOpenAdminLogin').classList.toggle('hidden', loggedIn);
             document.getElementById('btnLogout').classList.toggle('hidden', !loggedIn);
@@ -814,10 +820,10 @@
             const totalUnit = dbData.barang.reduce((s, x) => s + Number(x.jumlah || 0), 0);
 
             document.getElementById('statsGrid').innerHTML = `
-                <div class="bg-white p-4 rounded-2xl border border-slate-200"><div class="text-xs text-slate-500">Bangunan & Ruang</div><div class="text-xl font-extrabold mt-1">${dbData.bangunan.length} Gdg • ${dbData.ruang.length} Rmg</div></div>
-                <div class="bg-white p-4 rounded-2xl border border-slate-200"><div class="text-xs text-slate-500">Total Unit Barang</div><div class="text-xl font-extrabold text-blue-600 mt-1">${totalUnit}</div></div>
-                <div class="bg-white p-4 rounded-2xl border border-slate-200"><div class="text-xs text-slate-500">Laporan Perbaikan</div><div class="text-xl font-extrabold text-amber-600 mt-1">${dbData.kerusakan.length}</div></div>
-                <div class="bg-white p-4 rounded-2xl border border-slate-200"><div class="text-xs text-slate-500">Jadwal Perawatan</div><div class="text-xl font-extrabold text-emerald-600 mt-1">${dbData.perawatan.length}</div></div>
+                <div class="bg-white/95 backdrop-blur-md p-4 rounded-2xl border-l-4 border-l-indigo-600 border border-slate-200 shadow-xs"><div class="text-xs text-slate-500 font-medium">Bangunan & Ruang</div><div class="text-xl font-extrabold mt-1 text-slate-900">${dbData.bangunan.length} Gdg • ${dbData.ruang.length} Rmg</div></div>
+                <div class="bg-white/95 backdrop-blur-md p-4 rounded-2xl border-l-4 border-l-blue-600 border border-slate-200 shadow-xs"><div class="text-xs text-slate-500 font-medium">Total Unit Barang</div><div class="text-xl font-extrabold text-blue-600 mt-1">${totalUnit}</div></div>
+                <div class="bg-white/95 backdrop-blur-md p-4 rounded-2xl border-l-4 border-l-amber-500 border border-slate-200 shadow-xs"><div class="text-xs text-slate-500 font-medium">Laporan Perbaikan</div><div class="text-xl font-extrabold text-amber-600 mt-1">${dbData.kerusakan.length}</div></div>
+                <div class="bg-white/95 backdrop-blur-md p-4 rounded-2xl border-l-4 border-l-emerald-500 border border-slate-200 shadow-xs"><div class="text-xs text-slate-500 font-medium">Jadwal Perawatan</div><div class="text-xl font-extrabold text-emerald-600 mt-1">${dbData.perawatan.length}</div></div>
             `;
 
             document.getElementById('tanahTableBody').innerHTML = dbData.tanah.length ? dbData.tanah.map((x, i) => `<tr><td class="py-2.5 px-3.5">${i+1}</td><td class="py-2.5 px-3.5 font-semibold">${x.no_sertifikat}</td><td class="py-2.5 px-3.5">${x.asal}</td><td class="py-2.5 px-3.5">${x.tahun}</td><td class="py-2.5 px-3.5">${formatRupiah(x.harga_sekarang)}</td><td class="py-2.5 px-3.5 text-center space-x-1"><button onclick="openFormModal('tanah',${x.id})" class="px-2 py-1 text-xs bg-blue-50 text-blue-600 rounded cursor-pointer">Edit</button><button onclick="askDelete('tanah',${x.id},'${x.no_sertifikat}')" class="px-2 py-1 text-xs bg-red-50 text-red-600 rounded cursor-pointer">Hapus</button></td></tr>`).join('') : `<tr><td colspan="6" class="py-5 text-center text-slate-400">Belum ada data tanah.</td></tr>`;
@@ -828,7 +834,7 @@
 
             document.getElementById('barangTableBody').innerHTML = dbData.barang.length ? dbData.barang.map((x, i) => `<tr><td class="py-2.5 px-3.5">${i+1}</td><td class="py-2.5 px-3.5 font-mono text-xs">${x.kode || '-'}</td><td class="py-2.5 px-3.5 font-semibold">${x.jenis}</td><td class="py-2.5 px-3.5">${getRuang(x.ruang_id)?.nama || '-'}</td><td class="py-2.5 px-3.5 text-center font-bold">${x.jumlah}</td><td class="py-2.5 px-3.5">${x.tahun}</td>${isAdmin ? `<td class="py-2.5 px-3.5 text-center space-x-1"><button onclick="openBarcodeModal(${x.id})" class="px-2 py-1 text-xs bg-slate-100 rounded cursor-pointer">Barcode</button><button onclick="openFormModal('barang',${x.id})" class="px-2 py-1 text-xs bg-blue-50 text-blue-600 rounded cursor-pointer">Edit</button><button onclick="askDelete('barang',${x.id},'${x.jenis}')" class="px-2 py-1 text-xs bg-red-50 text-red-600 rounded cursor-pointer">Hapus</button></td>` : ''}</tr>`).join('') : `<tr><td colspan="${isAdmin?7:6}" class="py-5 text-center text-slate-400">Belum ada data barang.</td></tr>`;
 
-            document.getElementById('laporanList').innerHTML = dbData.kerusakan.length ? dbData.kerusakan.map(k => `<div class="p-4 rounded-xl border border-slate-200 bg-slate-50 flex flex-col justify-between gap-2"><div><div class="flex justify-between text-xs mb-1"><span class="font-bold text-slate-800">${k.lokasi || '-'}</span><span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">${k.status || 'Menunggu'}</span></div>${k.barang_info ? `<div class="text-[11px] font-semibold text-blue-700 mb-1">Barang: ${k.barang_info}</div>` : ''}<p class="text-xs text-slate-600">${k.deskripsi || ''}</p>${k.catatan_admin ? `<p class="text-[11px] text-emerald-700 mt-1">Catatan: ${k.catatan_admin}</p>` : ''}</div><div class="flex justify-between items-center text-[11px] text-slate-400 pt-2 border-t"><span>${k.pelapor || '-'} • ${k.tanggal || ''}</span>${isAdmin ? `<div class="space-x-1"><button onclick="openFormModal('kerusakan',${k.id})" class="px-2 py-0.5 bg-blue-50 text-blue-600 rounded cursor-pointer">Proses</button><button onclick="askDelete('kerusakan',${k.id},'${k.lokasi}')" class="px-2 py-0.5 bg-red-50 text-red-600 rounded cursor-pointer">Hapus</button></div>` : ''}</div></div>`).join('') : `<div class="col-span-full text-center text-xs text-slate-400 py-6">Belum ada laporan perbaikan.</div>`;
+            document.getElementById('laporanList').innerHTML = dbData.kerusakan.length ? dbData.kerusakan.map(k => `<div class="p-4 rounded-xl border border-slate-200 bg-white flex flex-col justify-between gap-2 shadow-2xs"><div><div class="flex justify-between text-xs mb-1"><span class="font-bold text-slate-800">${k.lokasi || '-'}</span><span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">${k.status || 'Menunggu'}</span></div>${k.barang_info ? `<div class="text-[11px] font-semibold text-blue-700 mb-1">Barang: ${k.barang_info}</div>` : ''}<p class="text-xs text-slate-600">${k.deskripsi || ''}</p>${k.catatan_admin ? `<p class="text-[11px] text-emerald-700 mt-1">Catatan: ${k.catatan_admin}</p>` : ''}</div><div class="flex justify-between items-center text-[11px] text-slate-400 pt-2 border-t"><span>${k.pelapor || '-'} • ${k.tanggal || ''}</span>${isAdmin ? `<div class="space-x-1"><button onclick="openFormModal('kerusakan',${k.id})" class="px-2 py-0.5 bg-blue-50 text-blue-600 rounded cursor-pointer">Proses</button><button onclick="askDelete('kerusakan',${k.id},'${k.lokasi}')" class="px-2 py-0.5 bg-red-50 text-red-600 rounded cursor-pointer">Hapus</button></div>` : ''}</div></div>`).join('') : `<div class="col-span-full text-center text-xs text-slate-400 py-6">Belum ada laporan perbaikan.</div>`;
 
             document.getElementById('perawatanTableBody').innerHTML = dbData.perawatan.length ? dbData.perawatan.map((p, i) => `<tr><td class="py-2.5 px-3.5">${i+1}</td><td class="py-2.5 px-3.5 font-semibold">${p.objek}</td><td class="py-2.5 px-3.5">${p.rencana}</td><td class="py-2.5 px-3.5">${p.tanggal}</td><td class="py-2.5 px-3.5">${p.status}</td><td class="py-2.5 px-3.5 text-center space-x-1"><button onclick="openFormModal('perawatan',${p.id})" class="px-2 py-1 text-xs bg-blue-50 text-blue-600 rounded cursor-pointer">Edit</button><button onclick="askDelete('perawatan',${p.id},'${p.objek}')" class="px-2 py-1 text-xs bg-red-50 text-red-600 rounded cursor-pointer">Hapus</button></td></tr>`).join('') : `<tr><td colspan="6" class="py-5 text-center text-slate-400">Belum ada jadwal perawatan.</td></tr>`;
 
