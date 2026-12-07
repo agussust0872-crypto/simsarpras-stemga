@@ -4,34 +4,21 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="theme-color" content="#1e3a8a">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="SIMSAPRAS STEMGA">
     <link rel="icon" type="image/jpeg" href="logo-stemga.jpg">
-    <link rel="apple-touch-icon" href="logo-stemga.jpg">
-    <title>LAPORAN PERBAIKAN SARPRAS STEMGA | SMK Muhammadiyah 3 Klaten Utara</title>
+    <title>SIMSAPRAS-STEMGA | SMK Muhammadiyah 3 Klaten Utara</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
-    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
-        body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
-        ::-webkit-scrollbar { width: 5px; height: 5px; }
-        ::-webkit-scrollbar-track { background: #f1f5f9; }
-        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        .tab-active { background-color: #2563eb; color: white; box-shadow: 0 4px 10px -1px rgba(37, 99, 235, 0.3); }
-        .bottom-nav-active { color: #2563eb; font-weight: 700; }
-        .bottom-nav-active .nav-pill { background-color: #eff6ff; color: #2563eb; }
-        .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
+        body { font-family: 'Inter', sans-serif; }
+        .tab-active { background-color: #2563eb; color: #fff; }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col pb-24 md:pb-8">
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
-    <!-- HALAMAN DEPAN LOGIN GURU / ADMIN -->
-    <div id="landingLoginScreen" class="fixed inset-0 bg-gradient-to-br from-blue-900 via-slate-900 to-indigo-950 z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <!-- HALAMAN KHUSUS LOGIN GURU (/login guru atau #login-guru) -->
+    <div id="guruLoginPage" class="hidden fixed inset-0 bg-gradient-to-br from-blue-950 via-slate-900 to-indigo-950 z-50 flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 sm:p-8 border border-slate-100 my-auto">
             <div class="flex flex-col items-center text-center mb-6">
                 <div class="w-20 h-20 rounded-full p-1 bg-gradient-to-tr from-emerald-600 to-amber-400 shadow-md mb-3">
@@ -48,31 +35,25 @@
                 </p>
             </div>
 
-            <form id="landingLoginForm" onsubmit="handleDatabaseLogin(event, 'landing')" class="space-y-4">
+            <form id="guruPageLoginForm" onsubmit="handleLogin(event, 'guruPage')" class="space-y-4">
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1.5">Username</label>
-                    <div class="relative">
-                        <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5"></i>
-                        <input type="text" id="landingUsername" placeholder="Masukkan username..." required autocomplete="username"
-                            class="w-full pl-10 pr-4 py-3 text-base sm:text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none bg-slate-50 focus:bg-white transition">
-                    </div>
+                    <input type="text" id="guruPageUsername" placeholder="Masukkan username..." required autocomplete="username"
+                        class="w-full px-4 py-3 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-600 outline-none bg-slate-50 focus:bg-white">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1.5">Password</label>
-                    <div class="relative">
-                        <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5"></i>
-                        <input type="password" id="landingPassword" placeholder="Masukkan password..." required autocomplete="current-password"
-                            class="w-full pl-10 pr-4 py-3 text-base sm:text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none bg-slate-50 focus:bg-white transition">
-                    </div>
+                    <input type="password" id="guruPagePassword" placeholder="Masukkan password..." required autocomplete="current-password"
+                        class="w-full px-4 py-3 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-600 outline-none bg-slate-50 focus:bg-white">
                 </div>
-                <button type="submit" id="btnLandingLoginSubmit" class="w-full py-3.5 bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white text-sm font-bold rounded-xl transition shadow-md flex items-center justify-center gap-2">
+                <button type="submit" id="btnGuruPageSubmit" class="w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl transition shadow-md flex items-center justify-center gap-2 cursor-pointer">
                     <i data-lucide="log-in" class="w-4 h-4"></i>
                     <span>Masuk Sekarang</span>
                 </button>
             </form>
 
             <div class="mt-5 pt-4 border-t border-slate-100 text-center space-y-2.5">
-                <button type="button" onclick="enterPublicMode()" class="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold rounded-xl transition flex items-center justify-center gap-1.5">
+                <button type="button" id="btnLihatUmumGuruPage" onclick="openPublicMode()" class="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer">
                     <i data-lucide="eye" class="w-4 h-4 text-slate-500"></i>
                     <span>Lihat Data Sarpras (Mode Umum / Tanpa Edit)</span>
                 </button>
@@ -83,50 +64,403 @@
         </div>
     </div>
 
-    <!-- MODAL LOGIN POPUP -->
-    <div id="loginModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
-        <div class="bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-100 transform transition-all max-h-[92vh] overflow-y-auto">
-            <div class="w-12 h-1.5 bg-slate-200 rounded-full mx-auto mb-4 sm:hidden"></div>
+    <!-- MODAL LOGIN ADMIN / GURU -->
+    <div id="loginModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 border border-slate-100">
             <div class="flex justify-between items-start mb-4">
-                <div class="flex items-center gap-3">
-                    <img src="logo-stemga.jpg" alt="Logo STEMGA" onerror="this.onerror=null;this.src='https://placehold.co/80x80/16a34a/ffffff?text=STEMGA';" class="w-11 h-11 rounded-full object-cover border-2 border-emerald-500/30 shadow-sm bg-white">
-                    <div>
-                        <h3 class="text-base sm:text-lg font-extrabold text-slate-800 leading-tight">LAPORAN PERBAIKAN SARPRAS STEMGA</h3>
-                        <p class="text-[11px] text-slate-500 font-medium">SMK Muhammadiyah 3 Klaten Utara</p>
-                    </div>
+                <div>
+                    <h3 id="loginModalTitle" class="text-base font-extrabold text-slate-800">Login Admin Sarpras</h3>
+                    <p class="text-xs text-slate-500">SMK Muhammadiyah 3 Klaten Utara</p>
                 </div>
-                <button type="button" onclick="closeLoginModal()" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-xl bg-slate-100 sm:bg-transparent">
+                <button type="button" onclick="closeLoginModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg cursor-pointer">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
-            <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70">
-                <form id="unifiedLoginForm" onsubmit="handleDatabaseLogin(event, 'modal')" class="space-y-3.5">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Username</label>
-                        <input type="text" id="loginUsername" placeholder="Masukkan username..." required autocomplete="username" class="w-full px-3.5 py-2.5 text-base sm:text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none bg-white">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
-                        <input type="password" id="loginPassword" placeholder="Masukkan password..." required autocomplete="current-password" class="w-full px-3.5 py-2.5 text-base sm:text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none bg-white">
-                    </div>
-                    <button type="submit" id="btnLoginSubmit" class="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl transition shadow-sm">
-                        Masuk ke Sistem
-                    </button>
-                </form>
-            </div>
+            <form onsubmit="handleLogin(event, 'modal')" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Username</label>
+                    <input type="text" id="modalUsername" required placeholder="Masukkan username..." class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-600 outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+                    <input type="password" id="modalPassword" required placeholder="Masukkan password..." class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-600 outline-none">
+                </div>
+                <button type="submit" id="btnModalSubmit" class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl transition cursor-pointer">
+                    Masuk
+                </button>
+            </form>
         </div>
     </div>
 
-    <!-- MODAL FORM DINAMIS -->
-    <div id="formModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
-        <div class="bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl max-w-lg w-full p-5 sm:p-6 border border-slate-100 sm:my-8 max-h-[92vh] overflow-y-auto">
-            <div class="w-12 h-1.5 bg-slate-200 rounded-full mx-auto mb-3 sm:hidden"></div>
+    <!-- MODAL FORM LAPORAN / DATA -->
+    <div id="formModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-100 my-auto">
             <div class="flex justify-between items-center pb-3 border-b border-slate-100 mb-4">
-                <h3 id="modalTitle" class="text-base sm:text-lg font-bold text-slate-800">Form Data</h3>
-                <button type="button" onclick="closeFormModal()" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-xl bg-slate-100 sm:bg-transparent">
+                <h3 id="formModalTitle" class="text-base font-bold text-slate-800">Form Laporan Perbaikan</h3>
+                <button type="button" onclick="closeFormModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg cursor-pointer">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
-            <form id="dynamicForm" onsubmit="handleFormSubmit(event)" class="space-y-4">
-                <div id="formFields" class="space-y-3"></div>
-                <div class="flex gap-2.5 pt-4 border-t border-slate
+            <form id="laporanForm" onsubmit="submitLaporan(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Pelapor *</label>
+                    <input type="text" name="pelapor" id="inputPelapor" required class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Lokasi Ruang / Area *</label>
+                    <input type="text" name="lokasi" required placeholder="Contoh: Lab Komputer 1 / Kelas X.O1" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Deskripsi Kerusakan *</label>
+                    <textarea name="deskripsi" rows="3" required placeholder="Jelaskan kerusakan yang perlu diperbaiki..." class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl"></textarea>
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button type="button" onclick="closeFormModal()" class="flex-1 py-2.5 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl cursor-pointer">Batal</button>
+                    <button type="submit" class="flex-1 py-2.5 text-xs font-bold text-white bg-amber-600 hover:bg-amber-700 rounded-xl cursor-pointer">Kirim Laporan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div id="toastBox" class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-medium flex items-center gap-2">
+            <span id="toastText"></span>
+        </div>
+    </div>
+
+    <!-- HEADER MODE UMUM / APLIKASI -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+                <img src="logo-stemga.jpg" alt="Logo STEMGA" onerror="this.onerror=null;this.src='https://placehold.co/80x80/16a34a/ffffff?text=STEMGA';" class="w-10 h-10 rounded-full object-cover border border-slate-200 shrink-0">
+                <div class="min-w-0">
+                    <h1 class="font-extrabold text-slate-800 text-sm sm:text-base truncate">SIMSAPRAS-STEMGA</h1>
+                    <p class="text-[11px] text-slate-500 truncate">SMK Muhammadiyah 3 Klaten Utara • Mode Umum</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <span id="userStatusBadge" class="hidden sm:inline-flex px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+                    Mode Umum (Hanya Lihat)
+                </span>
+                <button type="button" id="btnOpenGuruLogin" onclick="goToGuruLoginPage()" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-xs font-bold transition cursor-pointer">
+                    Login Guru
+                </button>
+                <button type="button" id="btnOpenAdminLogin" onclick="openLoginModal('admin')" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition cursor-pointer">
+                    Login Admin
+                </button>
+                <button type="button" id="btnLogout" onclick="logoutUser()" class="hidden px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 rounded-xl text-xs font-bold transition cursor-pointer">
+                    Keluar
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- KONTEN UTAMA -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-6">
+        <div id="publicBanner" class="bg-blue-50 border border-blue-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="text-xs sm:text-sm text-blue-900">
+                <strong>Mode Umum Aktif:</strong> Anda dapat melihat rekap data sarana & prasarana STEMGA. Untuk login guru, akses <code class="bg-white px-1.5 py-0.5 rounded border border-blue-200 font-semibold">/login guru</code> atau klik tombol <strong>Login Guru</strong>.
+            </div>
+            <div class="flex gap-2 shrink-0">
+                <button type="button" onclick="openLoginModal('admin')" class="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl cursor-pointer">Login Admin</button>
+                <button type="button" onclick="goToGuruLoginPage()" class="px-3.5 py-2 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-xl cursor-pointer">Login Guru</button>
+            </div>
+        </div>
+
+        <div class="flex gap-2 overflow-x-auto pb-1">
+            <button type="button" onclick="switchTab('dasbor')" id="tab-dasbor" class="tab-btn tab-active px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer">Dasbor Sarpras</button>
+            <button type="button" onclick="switchTab('laporan')" id="tab-laporan" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 bg-white border border-slate-200 cursor-pointer">Laporan Perbaikan</button>
+            <button type="button" onclick="switchTab('barang')" id="tab-barang" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 bg-white border border-slate-200 cursor-pointer">Data Barang</button>
+        </div>
+
+        <section id="view-dasbor" class="space-y-4">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4" id="statsGrid"></div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+                <h2 class="text-base font-bold text-slate-800 mb-3">Ringkasan Data Sarpras (Mode Umum)</h2>
+                <p class="text-xs text-slate-500">Data ditampilkan dalam mode baca (tanpa edit/hapus) bagi pengunjung umum.</p>
+            </div>
+        </section>
+
+        <section id="view-laporan" class="hidden space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-800">Laporan Perbaikan Sarpras STEMGA</h2>
+                        <p class="text-xs text-slate-500">Daftar laporan perbaikan sarana & prasarana sekolah.</p>
+                    </div>
+                    <button type="button" id="btnTambahLaporan" onclick="openFormModal()" class="hidden px-4 py-2.5 bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-bold rounded-xl cursor-pointer">
+                        + Buat Laporan Perbaikan
+                    </button>
+                </div>
+                <div id="laporanList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+            </div>
+        </section>
+
+        <section id="view-barang" class="hidden space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+                <h2 class="text-lg font-bold text-slate-800 mb-3">Daftar Barang Inventaris</h2>
+                <div class="overflow-x-auto rounded-xl border border-slate-200">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase">
+                                <th class="py-3 px-3.5">No</th>
+                                <th class="py-3 px-3.5">Kode</th>
+                                <th class="py-3 px-3.5">Nama Barang</th>
+                                <th class="py-3 px-3.5 text-center">Jumlah</th>
+                                <th class="py-3 px-3.5">Tahun</th>
+                            </tr>
+                        </thead>
+                        <tbody id="barangTableBody" class="divide-y divide-slate-200"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const SUPABASE_URL = 'https://kgrxttcksqindcqklmpq.supabase.co';
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtncnh0dGNrc3FpbmRjcWtsbXBxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NzE5MDIsImV4cCI6MjExMjA0NzkwMn0.mcMTtdLNnjzFHbknb2TUUycIoV1bxqXE6qwDTUTR8cA';
+        let supabaseClient = null;
+        try {
+            if (window.supabase && typeof window.supabase.createClient === 'function') {
+                supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+            }
+        } catch (err) {
+            console.error(err);
+        }
+
+        let currentUser = JSON.parse(sessionStorage.getItem('simsapras_session')) || { role: 'umum', nama_lengkap: 'Mode Umum' };
+        let dbData = { bangunan: [], ruang: [], barang: [], kerusakan: [] };
+
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast');
+            const box = document.getElementById('toastBox');
+            document.getElementById('toastText').textContent = msg;
+            box.className = isError
+                ? 'bg-red-600 text-white px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-medium flex items-center gap-2'
+                : 'bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-medium flex items-center gap-2';
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 3200);
+        }
+
+        function isGuruLoginRoute() {
+            const path = decodeURIComponent(window.location.pathname || '').toLowerCase().replace(/\/+$/, '');
+            const hash = (window.location.hash || '').toLowerCase();
+            const params = new URLSearchParams(window.location.search);
+            return path.endsWith('/login guru') || path.endsWith('/login-guru') || hash === '#login-guru' || params.get('halaman') === 'login-guru';
+        }
+
+        function goToGuruLoginPage() {
+            document.getElementById('guruLoginPage').classList.remove('hidden');
+            setTimeout(() => {
+                const inp = document.getElementById('guruPageUsername');
+                if (inp) inp.focus();
+            }, 80);
+        }
+
+        function hideGuruLoginPage() {
+            document.getElementById('guruLoginPage').classList.add('hidden');
+        }
+
+        function openPublicMode() {
+            currentUser = { role: 'umum', nama_lengkap: 'Mode Umum' };
+            sessionStorage.removeItem('simsapras_session');
+            if (isGuruLoginRoute()) {
+                try { history.replaceState(null, '', '/'); } catch (e) {}
+            }
+            hideGuruLoginPage();
+            closeLoginModal();
+            updateUI();
+            switchTab('dasbor');
+            showToast('Menampilkan Mode Umum (Tanpa Edit).');
+        }
+
+        function openLoginModal(mode = 'admin') {
+            document.getElementById('loginModalTitle').textContent = mode === 'guru' ? 'Login Guru' : 'Login Admin Sarpras';
+            document.getElementById('modalUsername').value = '';
+            document.getElementById('modalPassword').value = '';
+            const m = document.getElementById('loginModal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function closeLoginModal() {
+            const m = document.getElementById('loginModal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function logoutUser() {
+            currentUser = { role: 'umum', nama_lengkap: 'Mode Umum' };
+            sessionStorage.removeItem('simsapras_session');
+            updateUI();
+            switchTab('dasbor');
+            showToast('Keluar ke Mode Umum.');
+        }
+
+        async function handleLogin(e, source) {
+            e.preventDefault();
+            const u = (source === 'guruPage' ? document.getElementById('guruPageUsername').value : document.getElementById('modalUsername').value).trim().toLowerCase();
+            const p = (source === 'guruPage' ? document.getElementById('guruPagePassword').value : document.getElementById('modalPassword').value).trim();
+            const btn = source === 'guruPage' ? document.getElementById('btnGuruPageSubmit') : document.getElementById('btnModalSubmit');
+
+            btn.disabled = true;
+            btn.textContent = 'Memeriksa...';
+
+            try {
+                let found = null;
+                if (supabaseClient) {
+                    const { data } = await supabaseClient
+                        .from('users_sapras')
+                        .select('*')
+                        .eq('username', u)
+                        .eq('password', p)
+                        .maybeSingle();
+                    if (data) found = data;
+                }
+
+                if (!found) {
+                    if (u === 'guru1' && p === '12345') found = { username: 'guru1', nama_lengkap: 'Guru STEMGA', role: 'guru' };
+                    else if (u === 'admin' && p === 'admin123') found = { username: 'admin', nama_lengkap: 'Admin Sapras', role: 'admin' };
+                }
+
+                if (!found) {
+                    showToast('Username atau Password tidak valid!', true);
+                    return;
+                }
+
+                currentUser = { username: found.username, nama_lengkap: found.nama_lengkap, role: found.role };
+                sessionStorage.setItem('simsapras_session', JSON.stringify(currentUser));
+                hideGuruLoginPage();
+                closeLoginModal();
+                updateUI();
+
+                if (found.role === 'guru') {
+                    switchTab('laporan');
+                    showToast(`Selamat datang, ${found.nama_lengkap}`);
+                } else {
+                    switchTab('dasbor');
+                    showToast(`Masuk sebagai Admin (${found.nama_lengkap})`);
+                }
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = source === 'guruPage' ? '<i data-lucide="log-in" class="w-4 h-4"></i><span>Masuk Sekarang</span>' : 'Masuk';
+                if (window.lucide) lucide.createIcons();
+            }
+        }
+
+        function openFormModal() {
+            if (currentUser.role === 'umum') {
+                showToast('Silakan login terlebih dahulu untuk mengirim laporan.', true);
+                return;
+            }
+            document.getElementById('inputPelapor').value = currentUser.nama_lengkap || '';
+            const m = document.getElementById('formModal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function closeFormModal() {
+            const m = document.getElementById('formModal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        async function submitLaporan(e) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const payload = {
+                pelapor: fd.get('pelapor'),
+                lokasi: fd.get('lokasi'),
+                deskripsi: fd.get('deskripsi'),
+                tanggal: new Date().toLocaleDateString('id-ID'),
+                status: 'Menunggu'
+            };
+
+            if (supabaseClient) {
+                const { error } = await supabaseClient.from('kerusakan').insert([payload]);
+                if (error) return showToast('Gagal simpan: ' + error.message, true);
+            } else {
+                dbData.kerusakan.unshift({ id: Date.now(), ...payload });
+            }
+
+            e.target.reset();
+            closeFormModal();
+            await loadCloudData();
+            showToast('Laporan perbaikan berhasil dikirim!');
+        }
+
+        function switchTab(name) {
+            ['dasbor', 'laporan', 'barang'].forEach(t => {
+                document.getElementById('view-' + t).classList.toggle('hidden', t !== name);
+                const btn = document.getElementById('tab-' + t);
+                btn.classList.toggle('tab-active', t === name);
+            });
+            renderViews();
+        }
+
+        function updateUI() {
+            const loggedIn = currentUser.role === 'guru' || currentUser.role === 'admin';
+            document.getElementById('userStatusBadge').textContent = loggedIn ? `${currentUser.role.toUpperCase()}: ${currentUser.nama_lengkap}` : 'Mode Umum (Hanya Lihat)';
+            document.getElementById('publicBanner').classList.toggle('hidden', loggedIn);
+            document.getElementById('btnOpenGuruLogin').classList.toggle('hidden', loggedIn);
+            document.getElementById('btnOpenAdminLogin').classList.toggle('hidden', loggedIn);
+            document.getElementById('btnLogout').classList.toggle('hidden', !loggedIn);
+            document.getElementById('btnTambahLaporan').classList.toggle('hidden', !loggedIn);
+            renderViews();
+        }
+
+        async function loadCloudData() {
+            if (!supabaseClient) return renderViews();
+            try {
+                const [b, r, br, k] = await Promise.all([
+                    supabaseClient.from('bangunan').select('*'),
+                    supabaseClient.from('ruang').select('*'),
+                    supabaseClient.from('barang').select('*'),
+                    supabaseClient.from('kerusakan').select('*').order('id', { ascending: false })
+                ]);
+                dbData.bangunan = b.data || [];
+                dbData.ruang = r.data || [];
+                dbData.barang = br.data || [];
+                dbData.kerusakan = k.data || [];
+            } catch (err) {
+                console.error(err);
+            }
+            renderViews();
+        }
+
+        function renderViews() {
+            const totalUnit = dbData.barang.reduce((s, x) => s + Number(x.jumlah || 0), 0);
+            document.getElementById('statsGrid').innerHTML = `
+                <div class="bg-white p-4 rounded-2xl border border-slate-200"><div class="text-xs text-slate-500">Bangunan</div><div class="text-xl font-extrabold mt-1">${dbData.bangunan.length}</div></div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200"><div class="text-xs text-slate-500">Ruang</div><div class="text-xl font-extrabold mt-1">${dbData.ruang.length}</div></div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200"><div class="text-xs text-slate-500">Total Unit Barang</div><div class="text-xl font-extrabold text-blue-600 mt-1">${totalUnit}</div></div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200"><div class="text-xs text-slate-500">Laporan Perbaikan</div><div class="text-xl font-extrabold text-amber-600 mt-1">${dbData.kerusakan.length}</div></div>
+            `;
+
+            document.getElementById('laporanList').innerHTML = dbData.kerusakan.length
+                ? dbData.kerusakan.map(k => `<div class="p-4 rounded-xl border border-slate-200 bg-slate-50"><div class="flex justify-between text-xs mb-1"><span class="font-bold text-slate-800">${k.lokasi || '-'}</span><span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">${k.status || 'Menunggu'}</span></div><p class="text-xs text-slate-600">${k.deskripsi || ''}</p><div class="text-[11px] text-slate-400 mt-2">Pelapor: ${k.pelapor || '-'} • ${k.tanggal || ''}</div></div>`).join('')
+                : `<div class="col-span-full text-center text-xs text-slate-400 py-6">Belum ada laporan perbaikan.</div>`;
+
+            document.getElementById('barangTableBody').innerHTML = dbData.barang.length
+                ? dbData.barang.map((item, i) => `<tr><td class="py-2.5 px-3.5">${i+1}</td><td class="py-2.5 px-3.5 font-mono text-xs">${item.kode || '-'}</td><td class="py-2.5 px-3.5 font-semibold">${item.jenis || '-'}</td><td class="py-2.5 px-3.5 text-center">${item.jumlah || 0}</td><td class="py-2.5 px-3.5">${item.tahun || '-'}</td></tr>`).join('')
+                : `<tr><td colspan="5" class="py-6 text-center text-xs text-slate-400">Belum ada data barang.</td></tr>`;
+        }
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            if (window.lucide) lucide.createIcons();
+            const loggedIn = currentUser.role === 'guru' || currentUser.role === 'admin';
+            if (!loggedIn && isGuruLoginRoute()) {
+                goToGuruLoginPage();
+            } else {
+                hideGuruLoginPage();
+            }
+            updateUI();
+            if (loggedIn && currentUser.role === 'guru') switchTab('laporan');
+            await loadCloudData();
+        });
+    </script>
+</body>
+</html>
