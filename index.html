@@ -34,9 +34,9 @@
 </head>
 <body class="text-slate-800 min-h-screen flex flex-col pb-12">
 
-    <!-- PORTAL GERBANG AWAL / LOGIN GURU (/login guru atau #login-guru atau mode gerbang) -->
-    <div id="portalHeroOverlay" class="fixed inset-0 z-40 overflow-y-auto flex flex-col justify-between bg-sky-950/85 backdrop-blur-xs"
-         style="background-image: linear-gradient(110deg, rgba(12, 74, 110, 0.45) 0%, rgba(30, 58, 138, 0.72) 55%, rgba(15, 23, 42, 0.86) 100%), url('gedung-stemga.jpg'); background-size: cover; background-position: center;">
+    <!-- PORTAL LOGIN ADMIN / GURU (/login guru atau #login-guru atau diklik dari header) -->
+    <div id="portalHeroOverlay" class="hidden fixed inset-0 z-50 overflow-y-auto flex flex-col justify-between bg-sky-950/90"
+         style="background-image: linear-gradient(110deg, rgba(12, 74, 110, 0.5) 0%, rgba(30, 58, 138, 0.75) 55%, rgba(15, 23, 42, 0.9) 100%), url('gedung-stemga.jpg'); background-size: cover; background-position: center;">
 
         <!-- Top Badge Sekolah -->
         <div class="w-full max-w-7xl mx-auto px-4 pt-4 flex items-center justify-between gap-2">
@@ -47,8 +47,8 @@
                     <div class="text-[11px] font-semibold text-slate-500">Klaten Utara • M3 Mantap Pasti OK</div>
                 </div>
             </div>
-            <button type="button" onclick="openPublicMode()" class="px-3.5 py-2 bg-white/95 hover:bg-white text-slate-800 text-xs font-extrabold rounded-xl shadow-md transition cursor-pointer">
-                Masuk Dasbor →
+            <button type="button" onclick="openPublicMode()" class="px-3.5 py-2 bg-white hover:bg-slate-100 text-slate-900 text-xs font-extrabold rounded-xl shadow-md transition cursor-pointer">
+                ✕ Ke Dasbor Umum
             </button>
         </div>
 
@@ -106,7 +106,7 @@
                         <div class="relative">
                             <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
                             <input type="password" id="guruPagePassword" placeholder="Password" required autocomplete="current-password"
-                                class="w-full pl-10 pr-10 pr-4 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-600 outline-none bg-white">
+                                class="w-full pl-10 pr-10 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-600 outline-none bg-white">
                             <button type="button" onclick="togglePortalPassword()" class="text-slate-400 hover:text-slate-600 absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer" title="Lihat/Sembunyikan Password">
                                 <i data-lucide="eye-off" id="portalEyeIcon" class="w-4 h-4"></i>
                             </button>
@@ -117,12 +117,12 @@
                         </button>
                     </form>
 
-                    <div class="mt-3 flex items-center justify-between text-xs">
+                    <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs gap-2">
                         <button type="button" onclick="showToast('Hubungi Admin Sapras STEMGA untuk reset password.', false)" class="text-blue-700 hover:underline font-semibold cursor-pointer">
                             Lupa Password?
                         </button>
-                        <button type="button" onclick="openPublicMode()" class="text-slate-600 hover:text-blue-700 font-bold underline cursor-pointer">
-                            Mode Umum (Tanpa Login)
+                        <button type="button" onclick="openPublicMode()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-lg font-bold cursor-pointer">
+                            Masuk Dasbor Umum
                         </button>
                     </div>
                 </div>
@@ -158,34 +158,6 @@
                     “Terwujudnya lulusan yang bertakwa, berakhlak mulia dan kompeten.”
                 </div>
             </div>
-        </div>
-    </div>
-
-    <!-- MODAL LOGIN ADMIN / GURU -->
-    <div id="loginModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 border border-slate-100">
-            <div class="flex justify-between items-start mb-4">
-                <div>
-                    <h3 id="loginModalTitle" class="text-base font-extrabold text-slate-800">Login Admin Sarpras</h3>
-                    <p class="text-xs text-slate-500">SMK Muhammadiyah 3 Klaten Utara</p>
-                </div>
-                <button type="button" onclick="closeLoginModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg cursor-pointer">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-            <form onsubmit="handleLogin(event, 'modal')" class="space-y-3">
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Username</label>
-                    <input type="text" id="modalUsername" required placeholder="Masukkan username..." class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-600 outline-none">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
-                    <input type="password" id="modalPassword" required placeholder="Masukkan password..." class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-600 outline-none">
-                </div>
-                <button type="submit" id="btnModalSubmit" class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl transition cursor-pointer">
-                    Masuk
-                </button>
-            </form>
         </div>
     </div>
 
@@ -539,15 +511,9 @@
             sessionStorage.removeItem('simsapras_session');
             if (isGuruLoginRoute()) { try { history.replaceState(null, '', '/'); } catch (e) {} }
             hideGuruLoginPage();
-            closeLoginModal();
             updateUI();
             switchTab('dasbor');
             showToast('Menampilkan Dasbor Mode Umum.');
-        }
-
-        function closeLoginModal() {
-            const m = document.getElementById('loginModal');
-            m.classList.add('hidden'); m.classList.remove('flex');
         }
 
         function logoutUser() {
@@ -560,9 +526,9 @@
 
         async function handleLogin(e, source) {
             e.preventDefault();
-            const u = (source === 'guruPage' ? document.getElementById('guruPageUsername').value : document.getElementById('modalUsername').value).trim().toLowerCase();
-            const p = (source === 'guruPage' ? document.getElementById('guruPagePassword').value : document.getElementById('modalPassword').value).trim();
-            const btn = source === 'guruPage' ? document.getElementById('btnGuruPageSubmit') : document.getElementById('btnModalSubmit');
+            const u = document.getElementById('guruPageUsername').value.trim().toLowerCase();
+            const p = document.getElementById('guruPagePassword').value.trim();
+            const btn = document.getElementById('btnGuruPageSubmit');
             btn.disabled = true; btn.textContent = 'Memeriksa...';
 
             try {
@@ -580,7 +546,6 @@
                 currentUser = { username: found.username, nama_lengkap: found.nama_lengkap, role: found.role };
                 sessionStorage.setItem('simsapras_session', JSON.stringify(currentUser));
                 hideGuruLoginPage();
-                closeLoginModal();
                 updateUI();
 
                 if (found.role === 'guru') {
@@ -593,7 +558,7 @@
             } finally {
                 btn.disabled = false;
                 const labelNow = portalRoleMode === 'guru' ? 'Masuk sebagai Guru' : 'Masuk sebagai Admin';
-                btn.innerHTML = source === 'guruPage' ? `<i data-lucide="log-in" class="w-4 h-4"></i><span>${labelNow}</span>` : 'Masuk';
+                btn.innerHTML = `<i data-lucide="log-in" class="w-4 h-4"></i><span>${labelNow}</span>`;
                 if (window.lucide) lucide.createIcons();
             }
         }
@@ -742,4 +707,223 @@
                 const tahun = Number(d.tahun), jumlah = Number(d.jumlah), r = getRuang(d.ruang_id);
                 const asalClean = String(d.asal || 'BOS').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
                 if (editId) {
-                    const old = dbData.barang.find(b => b.id == edit
+                    const old = dbData.barang.find(b => b.id == editId);
+                    const s = old.no_urut_start || 1, en = old.no_urut_end || s;
+                    payload = { kategori: d.kategori, ruang_id: Number(d.ruang_id), jenis: d.jenis, tahun, asal: d.asal, harga: Number(d.harga), kode: `${s===en?padZero(s):padZero(s)+'-'+padZero(en)}/${d.kategori}/${r?r.kode:'R-000'}/${asalClean}/${tahun}` };
+                } else {
+                    const last = dbData.seq[tahun] || 0, s = last + 1, en = last + jumlah;
+                    payload = { no_urut_start: s, no_urut_end: en, kategori: d.kategori, ruang_id: Number(d.ruang_id), jenis: d.jenis, jumlah, tahun, asal: d.asal, harga: Number(d.harga), kode: `${s===en?padZero(s):padZero(s)+'-'+padZero(en)}/${d.kategori}/${r?r.kode:'R-000'}/${asalClean}/${tahun}` };
+                    await supabaseClient.from('barang_seq_year').upsert([{ tahun, last_seq: en }]);
+                }
+            } else if (editEntity === 'kerusakan') {
+                payload = { pelapor: d.pelapor, barang_info: d.barang_info || '', lokasi: d.lokasi, deskripsi: d.deskripsi, tanggal: new Date().toLocaleDateString('id-ID'), status: d.status || 'Menunggu', catatan_admin: d.catatan_admin || '' };
+            } else if (editEntity === 'perawatan') {
+                payload = { objek: d.objek, rencana: d.rencana, tanggal: d.tanggal, status: d.status || 'Terjadwal' };
+            } else if (editEntity === 'akun') {
+                payload = { nama_lengkap: d.nama_lengkap, username: d.username.trim().toLowerCase(), password: d.password.trim(), role: d.role };
+            }
+
+            const table = editEntity === 'akun' ? 'users_sapras' : (editEntity === 'laporan' ? 'kerusakan' : editEntity);
+            const res = editId ? await supabaseClient.from(table).update(payload).eq('id', editId) : await supabaseClient.from(table).insert([payload]);
+            if (res.error) return showToast('Gagal simpan: ' + res.error.message, true);
+            closeFormModal();
+            await loadCloudData();
+            showToast('Data berhasil disimpan!');
+        }
+
+        function askDelete(table, id, label = '') {
+            if (currentUser.role !== 'admin') return;
+            delTable = table; delId = id;
+            document.getElementById('deleteMsg').textContent = label ? `Hapus "${label}"?` : 'Hapus data ini?';
+            const m = document.getElementById('deleteModal');
+            m.classList.remove('hidden'); m.classList.add('flex');
+        }
+        function closeDeleteModal() {
+            const m = document.getElementById('deleteModal');
+            m.classList.add('hidden'); m.classList.remove('flex');
+            delTable = null; delId = null;
+        }
+        document.getElementById('confirmDeleteBtn').addEventListener('click', async () => {
+            if (!delTable || !delId || !supabaseClient) return;
+            const { error } = await supabaseClient.from(delTable).delete().eq('id', delId);
+            closeDeleteModal();
+            if (error) return showToast('Gagal hapus: ' + error.message, true);
+            await loadCloudData();
+            showToast('Data dihapus.');
+        });
+
+        function openBarcodeModal(id) {
+            const b = dbData.barang.find(x => x.id == id);
+            if (!b) return;
+            const r = getRuang(b.ruang_id), asalClean = String(b.asal || 'BOS').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+            const s = b.no_urut_start || 1, en = b.no_urut_end || s, list = [];
+            for (let i = s; i <= en; i++) list.push(`${padZero(i)}/${b.kategori}/${r?r.kode:'R-000'}/${asalClean}/${b.tahun}`);
+            document.getElementById('barcodeTitle').textContent = `Barcode: ${b.jenis}`;
+            document.getElementById('barcodeSub').textContent = `${list.length} unit • ${r ? r.nama : '-'}`;
+            document.getElementById('barcodeGrid').innerHTML = list.map((code, idx) => `<div class="bg-white border border-slate-300 rounded-xl p-3 text-center"><div class="text-xs font-bold mb-1">${b.jenis}</div><svg id="bc-${idx}" class="mx-auto h-12"></svg><div class="text-[11px] font-mono font-bold mt-1">${code}</div></div>`).join('');
+            const m = document.getElementById('barcodeModal');
+            m.classList.remove('hidden'); m.classList.add('flex');
+            setTimeout(() => list.forEach((code, idx) => { try { JsBarcode(`#bc-${idx}`, code, { format: 'CODE128', width: 1.4, height: 40, displayValue: false }); } catch (e) {} }), 50);
+        }
+        function closeBarcodeModal() { const m = document.getElementById('barcodeModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+        function printBarcodes() {
+            const w = window.open('', '_blank', 'width=800,height=600');
+            w.document.write(`<html><body>${document.getElementById('barcodeGrid').innerHTML}<script>window.onload=function(){window.print();window.close()}<\/script></body></html>`);
+            w.document.close();
+        }
+
+        function computeRekapJenis() {
+            const map = {};
+            dbData.barang.forEach(b => {
+                const k = (b.jenis || 'Barang').trim(), r = getRuang(b.ruang_id)?.nama || 'Lainnya';
+                if (!map[k]) map[k] = { jenis: k, totalUnit: 0, totalHarga: 0, ruang: {} };
+                map[k].totalUnit += Number(b.jumlah || 0);
+                map[k].totalHarga += Number(b.harga || 0);
+                map[k].ruang[r] = (map[k].ruang[r] || 0) + Number(b.jumlah || 0);
+            });
+            return Object.values(map).map(x => ({ ...x, sebaran: Object.entries(x.ruang).map(([rn, q]) => `${rn} (${q})`).join(', ') }));
+        }
+
+        function renderDashboardCharts() {
+            if (!window.Chart) return;
+            const katCanvas = document.getElementById('chartKategoriBarang');
+            const lapCanvas = document.getElementById('chartStatusLaporan');
+            if (!katCanvas || !lapCanvas) return;
+
+            const katOrder = ['ELK', 'MBL', 'ALT', 'ATK', 'OLG'];
+            const katCounts = katOrder.map(k =>
+                dbData.barang.filter(b => b.kategori === k).reduce((sum, item) => sum + Number(item.jumlah || 0), 0)
+            );
+
+            if (kategoriChartInstance) kategoriChartInstance.destroy();
+            kategoriChartInstance = new Chart(katCanvas.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: ['Elektronik (ELK)', 'Mebelair (MBL)', 'Alat Lab (ALT)', 'Kantor (ATK)', 'Olahraga (OLG)'],
+                    datasets: [{
+                        label: 'Jumlah Unit',
+                        data: katCounts,
+                        backgroundColor: ['#2563eb', '#0ea5e9', '#10b981', '#f59e0b', '#8b5cf6'],
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+                }
+            });
+
+            const statusLabels = ['Menunggu', 'Diproses', 'Selesai'];
+            const statusCounts = statusLabels.map(st =>
+                dbData.kerusakan.filter(k => (k.status || 'Menunggu') === st).length
+            );
+
+            if (laporanChartInstance) laporanChartInstance.destroy();
+            laporanChartInstance = new Chart(lapCanvas.getContext('2d'), {
+                type: 'doughnut',
+                data: {
+                    labels: statusLabels,
+                    datasets: [{
+                        data: statusCounts,
+                        backgroundColor: ['#f59e0b', '#3b82f6', '#10b981'],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom' } }
+                }
+            });
+        }
+
+        function printReport(mode) {
+            const w = window.open('', '_blank', 'width=900,height=700');
+            let html = `<h2>SMK MUHAMMADIYAH 3 KLATEN UTARA — REKAP SARPRAS</h2>`;
+            if (mode === 'semua') {
+                html += `<table border="1" cellspacing="0" cellpadding="6" width="100%"><thead><tr><th>Jenis</th><th>Unit</th><th>Sebaran</th><th>Nilai</th></tr></thead><tbody>` +
+                    computeRekapJenis().map(x => `<tr><td>${x.jenis}</td><td align="center">${x.totalUnit}</td><td>${x.sebaran}</td><td align="right">${formatRupiah(x.totalHarga)}</td></tr>`).join('') + `</tbody></table>`;
+            } else {
+                dbData.ruang.forEach(r => {
+                    const items = dbData.barang.filter(b => b.ruang_id == r.id);
+                    html += `<h4>Ruang: ${r.nama} (${r.kode})</h4><table border="1" cellspacing="0" cellpadding="5" width="100%"><thead><tr><th>Kode</th><th>Barang</th><th>Jumlah</th><th>Tahun</th></tr></thead><tbody>` +
+                        (items.length ? items.map(it => `<tr><td>${it.kode}</td><td>${it.jenis}</td><td align="center">${it.jumlah}</td><td>${it.tahun}</td></tr>`).join('') : `<tr><td colspan="4" align="center">Kosong</td></tr>`) + `</tbody></table>`;
+                });
+            }
+            w.document.write(`<html><body style="font-family:Arial;padding:20px">${html}<script>window.onload=function(){window.print()}<\/script></body></html>`);
+            w.document.close();
+        }
+
+        async function loadCloudData() {
+            if (!supabaseClient) return renderViews();
+            try {
+                const [t, b, r, br, k, p, u, sq] = await Promise.all([
+                    supabaseClient.from('tanah').select('*').order('id'),
+                    supabaseClient.from('bangunan').select('*').order('id'),
+                    supabaseClient.from('ruang').select('*').order('id'),
+                    supabaseClient.from('barang').select('*').order('id'),
+                    supabaseClient.from('kerusakan').select('*').order('id', { ascending: false }),
+                    supabaseClient.from('perawatan').select('*').order('id', { ascending: false }),
+                    supabaseClient.from('users_sapras').select('*').order('id'),
+                    supabaseClient.from('barang_seq_year').select('*')
+                ]);
+                dbData.tanah = t.data || []; dbData.bangunan = b.data || []; dbData.ruang = r.data || [];
+                dbData.barang = br.data || []; dbData.kerusakan = k.data || []; dbData.perawatan = p.data || []; dbData.users = u.data || [];
+                dbData.seq = {}; (sq.data || []).forEach(x => { dbData.seq[x.tahun] = x.last_seq; });
+            } catch (err) {
+                console.error(err);
+            }
+            renderViews();
+        }
+
+        function renderViews() {
+            const isAdmin = currentUser.role === 'admin';
+            const totalUnit = dbData.barang.reduce((s, x) => s + Number(x.jumlah || 0), 0);
+
+            document.getElementById('statsGrid').innerHTML = `
+                <div class="bg-white/95 backdrop-blur-md p-4 rounded-2xl border-l-4 border-l-indigo-600 border border-slate-200 shadow-xs"><div class="text-xs text-slate-500 font-medium">Bangunan & Ruang</div><div class="text-xl font-extrabold mt-1 text-slate-900">${dbData.bangunan.length} Gdg • ${dbData.ruang.length} Rmg</div></div>
+                <div class="bg-white/95 backdrop-blur-md p-4 rounded-2xl border-l-4 border-l-blue-600 border border-slate-200 shadow-xs"><div class="text-xs text-slate-500 font-medium">Total Unit Barang</div><div class="text-xl font-extrabold text-blue-600 mt-1">${totalUnit}</div></div>
+                <div class="bg-white/95 backdrop-blur-md p-4 rounded-2xl border-l-4 border-l-amber-500 border border-slate-200 shadow-xs"><div class="text-xs text-slate-500 font-medium">Laporan Perbaikan</div><div class="text-xl font-extrabold text-amber-600 mt-1">${dbData.kerusakan.length}</div></div>
+                <div class="bg-white/95 backdrop-blur-md p-4 rounded-2xl border-l-4 border-l-emerald-500 border border-slate-200 shadow-xs"><div class="text-xs text-slate-500 font-medium">Jadwal Perawatan</div><div class="text-xl font-extrabold text-emerald-600 mt-1">${dbData.perawatan.length}</div></div>
+            `;
+
+            document.getElementById('tanahTableBody').innerHTML = dbData.tanah.length ? dbData.tanah.map((x, i) => `<tr><td class="py-2.5 px-3.5">${i+1}</td><td class="py-2.5 px-3.5 font-semibold">${x.no_sertifikat}</td><td class="py-2.5 px-3.5">${x.asal}</td><td class="py-2.5 px-3.5">${x.tahun}</td><td class="py-2.5 px-3.5">${formatRupiah(x.harga_sekarang)}</td><td class="py-2.5 px-3.5 text-center space-x-1"><button onclick="openFormModal('tanah',${x.id})" class="px-2 py-1 text-xs bg-blue-50 text-blue-600 rounded cursor-pointer">Edit</button><button onclick="askDelete('tanah',${x.id},'${x.no_sertifikat}')" class="px-2 py-1 text-xs bg-red-50 text-red-600 rounded cursor-pointer">Hapus</button></td></tr>`).join('') : `<tr><td colspan="6" class="py-5 text-center text-slate-400">Belum ada data tanah.</td></tr>`;
+
+            document.getElementById('bangunanTableBody').innerHTML = dbData.bangunan.length ? dbData.bangunan.map((x, i) => `<tr><td class="py-2.5 px-3.5">${i+1}</td><td class="py-2.5 px-3.5 font-mono text-xs font-bold text-blue-700">${x.kode}</td><td class="py-2.5 px-3.5 font-semibold">${x.nama}</td><td class="py-2.5 px-3.5 text-center space-x-1"><button onclick="openFormModal('bangunan',${x.id})" class="px-2 py-1 text-xs bg-blue-50 text-blue-600 rounded cursor-pointer">Edit</button><button onclick="askDelete('bangunan',${x.id},'${x.nama}')" class="px-2 py-1 text-xs bg-red-50 text-red-600 rounded cursor-pointer">Hapus</button></td></tr>`).join('') : `<tr><td colspan="4" class="py-5 text-center text-slate-400">Belum ada data bangunan.</td></tr>`;
+
+            document.getElementById('ruangTableBody').innerHTML = dbData.ruang.length ? dbData.ruang.map((x, i) => `<tr><td class="py-2.5 px-3.5">${i+1}</td><td class="py-2.5 px-3.5 font-mono text-xs font-bold text-indigo-700">${x.kode}</td><td class="py-2.5 px-3.5 font-semibold">${x.nama}</td><td class="py-2.5 px-3.5">${getBangunan(x.bangunan_id)?.nama || '-'}</td><td class="py-2.5 px-3.5">${x.tahun}</td><td class="py-2.5 px-3.5 text-center space-x-1"><button onclick="openFormModal('ruang',${x.id})" class="px-2 py-1 text-xs bg-blue-50 text-blue-600 rounded cursor-pointer">Edit</button><button onclick="askDelete('ruang',${x.id},'${x.nama}')" class="px-2 py-1 text-xs bg-red-50 text-red-600 rounded cursor-pointer">Hapus</button></td></tr>`).join('') : `<tr><td colspan="6" class="py-5 text-center text-slate-400">Belum ada data ruang.</td></tr>`;
+
+            document.getElementById('barangTableBody').innerHTML = dbData.barang.length ? dbData.barang.map((x, i) => `<tr><td class="py-2.5 px-3.5">${i+1}</td><td class="py-2.5 px-3.5 font-mono text-xs">${x.kode || '-'}</td><td class="py-2.5 px-3.5 font-semibold">${x.jenis}</td><td class="py-2.5 px-3.5">${getRuang(x.ruang_id)?.nama || '-'}</td><td class="py-2.5 px-3.5 text-center font-bold">${x.jumlah}</td><td class="py-2.5 px-3.5">${x.tahun}</td>${isAdmin ? `<td class="py-2.5 px-3.5 text-center space-x-1"><button onclick="openBarcodeModal(${x.id})" class="px-2 py-1 text-xs bg-slate-100 rounded cursor-pointer">Barcode</button><button onclick="openFormModal('barang',${x.id})" class="px-2 py-1 text-xs bg-blue-50 text-blue-600 rounded cursor-pointer">Edit</button><button onclick="askDelete('barang',${x.id},'${x.jenis}')" class="px-2 py-1 text-xs bg-red-50 text-red-600 rounded cursor-pointer">Hapus</button></td>` : ''}</tr>`).join('') : `<tr><td colspan="${isAdmin?7:6}" class="py-5 text-center text-slate-400">Belum ada data barang.</td></tr>`;
+
+            document.getElementById('laporanList').innerHTML = dbData.kerusakan.length ? dbData.kerusakan.map(k => `<div class="p-4 rounded-xl border border-slate-200 bg-white flex flex-col justify-between gap-2 shadow-2xs"><div><div class="flex justify-between text-xs mb-1"><span class="font-bold text-slate-800">${k.lokasi || '-'}</span><span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">${k.status || 'Menunggu'}</span></div>${k.barang_info ? `<div class="text-[11px] font-semibold text-blue-700 mb-1">Barang: ${k.barang_info}</div>` : ''}<p class="text-xs text-slate-600">${k.deskripsi || ''}</p>${k.catatan_admin ? `<p class="text-[11px] text-emerald-700 mt-1">Catatan: ${k.catatan_admin}</p>` : ''}</div><div class="flex justify-between items-center text-[11px] text-slate-400 pt-2 border-t"><span>${k.pelapor || '-'} • ${k.tanggal || ''}</span>${isAdmin ? `<div class="space-x-1"><button onclick="openFormModal('kerusakan',${k.id})" class="px-2 py-0.5 bg-blue-50 text-blue-600 rounded cursor-pointer">Proses</button><button onclick="askDelete('kerusakan',${k.id},'${k.lokasi}')" class="px-2 py-0.5 bg-red-50 text-red-600 rounded cursor-pointer">Hapus</button></div>` : ''}</div></div>`).join('') : `<div class="col-span-full text-center text-xs text-slate-400 py-6">Belum ada laporan perbaikan.</div>`;
+
+            document.getElementById('perawatanTableBody').innerHTML = dbData.perawatan.length ? dbData.perawatan.map((p, i) => `<tr><td class="py-2.5 px-3.5">${i+1}</td><td class="py-2.5 px-3.5 font-semibold">${p.objek}</td><td class="py-2.5 px-3.5">${p.rencana}</td><td class="py-2.5 px-3.5">${p.tanggal}</td><td class="py-2.5 px-3.5">${p.status}</td><td class="py-2.5 px-3.5 text-center space-x-1"><button onclick="openFormModal('perawatan',${p.id})" class="px-2 py-1 text-xs bg-blue-50 text-blue-600 rounded cursor-pointer">Edit</button><button onclick="askDelete('perawatan',${p.id},'${p.objek}')" class="px-2 py-1 text-xs bg-red-50 text-red-600 rounded cursor-pointer">Hapus</button></td></tr>`).join('') : `<tr><td colspan="6" class="py-5 text-center text-slate-400">Belum ada jadwal perawatan.</td></tr>`;
+
+            document.getElementById('rekapTableBody').innerHTML = computeRekapJenis().map(x => `<tr><td class="py-2.5 px-3.5 font-semibold">${x.jenis}</td><td class="py-2.5 px-3.5 text-center font-bold">${x.totalUnit}</td><td class="py-2.5 px-3.5 text-xs text-slate-500">${x.sebaran}</td><td class="py-2.5 px-3.5 text-right">${formatRupiah(x.totalHarga)}</td></tr>`).join('') || `<tr><td colspan="4" class="py-5 text-center text-slate-400">Belum ada data.</td></tr>`;
+
+            document.getElementById('akunTableBody').innerHTML = dbData.users.length ? dbData.users.map((u, i) => `<tr><td class="py-2.5 px-3.5">${i+1}</td><td class="py-2.5 px-3.5 font-semibold">${u.nama_lengkap}</td><td class="py-2.5 px-3.5 font-mono text-xs">${u.username}</td><td class="py-2.5 px-3.5 font-mono text-xs">${u.password}</td><td class="py-2.5 px-3.5 uppercase text-xs font-bold">${u.role}</td><td class="py-2.5 px-3.5 text-center space-x-1"><button onclick="openFormModal('akun',${u.id})" class="px-2 py-1 text-xs bg-blue-50 text-blue-600 rounded cursor-pointer">Edit</button><button onclick="askDelete('users_sapras',${u.id},'${u.nama_lengkap}')" class="px-2 py-1 text-xs bg-red-50 text-red-600 rounded cursor-pointer">Hapus</button></td></tr>`).join('') : `<tr><td colspan="6" class="py-5 text-center text-slate-400">Default aktif: admin / admin123 dan guru1 / 12345.</td></tr>`;
+
+            if (!document.getElementById('view-dasbor').classList.contains('hidden')) {
+                renderDashboardCharts();
+            }
+            if (window.lucide) lucide.createIcons();
+        }
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            if (window.lucide) lucide.createIcons();
+            const loggedIn = currentUser.role === 'guru' || currentUser.role === 'admin';
+            if (!loggedIn && isGuruLoginRoute()) {
+                goToGuruLoginPage('guru');
+            } else {
+                hideGuruLoginPage();
+            }
+            updateUI();
+            if (loggedIn && currentUser.role === 'guru') switchTab('laporan');
+            await loadCloudData();
+        });
+    </script>
+</body>
+</html>
