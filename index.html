@@ -34,34 +34,43 @@
         <span id="roleBadge" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">
           Mode Umum
         </span>
-        <button id="btnBackup" onclick="exportBackup()" class="admin-only hidden px-3 py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg cursor-pointer">
+
+        <button type="button" id="btnBackup" class="admin-only hidden px-3 py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg cursor-pointer">
           Backup JSON
         </button>
         <label id="btnRestoreLabel" class="admin-only hidden px-3 py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg cursor-pointer">
           Restore JSON
-          <input type="file" accept=".json" onchange="importBackup(event)" class="hidden" />
+          <input type="file" id="inputRestoreFile" accept=".json" class="hidden" />
         </label>
-        <button id="btnAuth" onclick="toggleAuthModal()" class="px-3.5 py-1.5 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg shadow-sm cursor-pointer">
+
+        <!-- TOMBOL LOGIN GURU & LOGIN ADMIN -->
+        <button type="button" id="btnLoginGuru" class="guest-only px-3.5 py-1.5 text-xs font-semibold bg-sky-600 hover:bg-sky-700 text-white rounded-lg shadow-sm cursor-pointer">
+          Login Guru
+        </button>
+        <button type="button" id="btnLoginAdmin" class="guest-only px-3.5 py-1.5 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg shadow-sm cursor-pointer">
           Login Admin
+        </button>
+        <button type="button" id="btnLogout" class="logged-only hidden px-3.5 py-1.5 text-xs font-semibold bg-slate-700 hover:bg-slate-800 text-white rounded-lg shadow-sm cursor-pointer">
+          Keluar
         </button>
       </div>
     </div>
 
-    <!-- NAVIGASI MENU (TANPA NOMOR URUT) -->
-    <nav class="max-w-7xl mx-auto px-4 sm:px-6 flex gap-1 overflow-x-auto border-t border-slate-100">
-      <button onclick="switchTab('dasbor')" data-tab="dasbor" class="tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-emerald-600 text-emerald-700 whitespace-nowrap cursor-pointer">
+    <!-- NAVIGASI MENU -->
+    <nav id="mainNav" class="max-w-7xl mx-auto px-4 sm:px-6 flex gap-1 overflow-x-auto border-t border-slate-100">
+      <button type="button" data-tab="dasbor" class="tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-emerald-600 text-emerald-700 whitespace-nowrap cursor-pointer">
         Dasbor
       </button>
-      <button onclick="switchTab('barang')" data-tab="barang" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap cursor-pointer">
+      <button type="button" data-tab="barang" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap cursor-pointer">
         Inventaris Barang
       </button>
-      <button onclick="switchTab('ruangan')" data-tab="ruangan" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap cursor-pointer">
+      <button type="button" data-tab="ruangan" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap cursor-pointer">
         Data Ruangan
       </button>
-      <button onclick="switchTab('peminjaman')" data-tab="peminjaman" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap cursor-pointer">
+      <button type="button" data-tab="peminjaman" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap cursor-pointer">
         Peminjaman Ruangan, Mobil & Barang
       </button>
-      <button onclick="switchTab('kerusakan')" data-tab="kerusakan" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap cursor-pointer">
+      <button type="button" data-tab="kerusakan" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap cursor-pointer">
         Laporan Kerusakan
       </button>
     </nav>
@@ -107,11 +116,11 @@
         </div>
       </div>
 
-      <!-- JADWAL PEMAKAIAN TERDEKAT DI DASBOR -->
+      <!-- JADWAL PEMAKAIAN AKTIF DI DASBOR -->
       <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-xs">
         <div class="flex items-center justify-between mb-3">
           <h2 class="text-sm font-bold text-slate-800">Jadwal Pemakaian Ruangan, Mobil & Barang Aktif</h2>
-          <button onclick="switchTab('peminjaman')" class="text-xs font-semibold text-emerald-600 hover:underline cursor-pointer">
+          <button type="button" onclick="switchTab('peminjaman')" class="text-xs font-semibold text-emerald-600 hover:underline cursor-pointer">
             Lihat Semua Jadwal &rarr;
           </button>
         </div>
@@ -133,3 +142,1298 @@
       </div>
     </section>
 
+    <!-- TAB INVENTARIS BARANG -->
+    <section id="tab-barang" class="tab-panel hidden space-y-4">
+      <div class="bg-white p-4 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="searchBarang" oninput="renderBarang()" type="text" placeholder="Cari kode, nama barang, ruang..." class="px-3 py-2 text-sm border border-slate-300 rounded-lg w-64 focus:outline-none focus:border-emerald-500" />
+          <select id="filterKondisi" onchange="renderBarang()" class="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white">
+            <option value="">Semua Kondisi</option>
+            <option value="Baik">Baik</option>
+            <option value="Rusak Ringan">Rusak Ringan</option>
+            <option value="Rusak Berat">Rusak Berat</option>
+          </select>
+        </div>
+        <button type="button" onclick="openBarangModal()" class="admin-only hidden px-4 py-2 text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg cursor-pointer">
+          + Tambah Barang
+        </button>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b border-slate-200 text-xs uppercase text-slate-500 bg-slate-50">
+              <th class="py-3 px-3.5">Kode Inventaris</th>
+              <th class="py-3 px-3.5">Nama Barang</th>
+              <th class="py-3 px-3.5">Kategori</th>
+              <th class="py-3 px-3.5">Ruang</th>
+              <th class="py-3 px-3.5">Sumber / Tahun</th>
+              <th class="py-3 px-3.5">Kondisi</th>
+              <th class="py-3 px-3.5 text-center">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="barangTableBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB RUANGAN -->
+    <section id="tab-ruangan" class="tab-panel hidden space-y-4">
+      <div class="bg-white p-4 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <input id="searchRuangan" oninput="renderRuangan()" type="text" placeholder="Cari kode atau nama ruangan..." class="px-3 py-2 text-sm border border-slate-300 rounded-lg w-64 focus:outline-none focus:border-emerald-500" />
+        <button type="button" onclick="openRuanganModal()" class="admin-only hidden px-4 py-2 text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg cursor-pointer">
+          + Tambah Ruangan
+        </button>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b border-slate-200 text-xs uppercase text-slate-500 bg-slate-50">
+              <th class="py-3 px-3.5">Kode Ruang</th>
+              <th class="py-3 px-3.5">Nama Ruangan</th>
+              <th class="py-3 px-3.5">Penanggung Jawab</th>
+              <th class="py-3 px-3.5">Kondisi</th>
+              <th class="py-3 px-3.5 admin-only hidden text-center">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="ruanganTableBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB PEMINJAMAN RUANGAN, MOBIL & BARANG -->
+    <section id="tab-peminjaman" class="tab-panel hidden space-y-4">
+      <div class="bg-white p-4 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="searchPinjam" oninput="renderPeminjaman()" type="text" placeholder="Cari aula, mobil, barang, peminjam..." class="px-3 py-2 text-sm border border-slate-300 rounded-lg w-64 focus:outline-none focus:border-emerald-500" />
+          <select id="filterTipePinjam" onchange="renderPeminjaman()" class="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white">
+            <option value="">Semua Jenis</option>
+            <option value="Ruangan">Ruangan / Aula</option>
+            <option value="Mobil">Kendaraan / Mobil</option>
+            <option value="Barang">Barang / Alat</option>
+          </select>
+          <select id="filterStatusPinjam" onchange="renderPeminjaman()" class="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white">
+            <option value="">Semua Status</option>
+            <option value="Diajukan">Diajukan (Menunggu ACC)</option>
+            <option value="Disetujui">Disetujui</option>
+            <option value="Sedang Dipakai">Sedang Dipakai</option>
+            <option value="Selesai">Selesai</option>
+            <option value="Dibatalkan">Dibatalkan</option>
+          </select>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="exportPeminjamanCSV()" class="px-3.5 py-2 text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg cursor-pointer">
+            Export CSV
+          </button>
+          <button type="button" onclick="openPinjamModal()" class="logged-only hidden px-4 py-2 text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg cursor-pointer">
+            + Input / Ajukan Pinjam
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b border-slate-200 text-xs uppercase text-slate-500 bg-slate-50">
+              <th class="py-3 px-3.5">Jenis</th>
+              <th class="py-3 px-3.5">Aset / Ruangan / Barang</th>
+              <th class="py-3 px-3.5">Peminjam / Unit</th>
+              <th class="py-3 px-3.5">Jadwal Pemakaian</th>
+              <th class="py-3 px-3.5">Keperluan & Catatan</th>
+              <th class="py-3 px-3.5">Status</th>
+              <th class="py-3 px-3.5 admin-only hidden text-center">Aksi Admin</th>
+            </tr>
+          </thead>
+          <tbody id="pinjamTableBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB LAPORAN KERUSAKAN -->
+    <section id="tab-kerusakan" class="tab-panel hidden space-y-4">
+      <div class="bg-white p-4 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm font-bold text-slate-800">Laporan Kerusakan Sarpras</h2>
+          <p class="text-xs text-slate-500">Guru & karyawan dapat mengirim laporan kerusakan fasilitas secara langsung.</p>
+        </div>
+        <button type="button" onclick="openRusakModal()" class="px-4 py-2 text-sm font-semibold bg-amber-600 hover:bg-amber-700 text-white rounded-lg cursor-pointer">
+          + Lapor Kerusakan
+        </button>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b border-slate-200 text-xs uppercase text-slate-500 bg-slate-50">
+              <th class="py-3 px-3.5">Tanggal</th>
+              <th class="py-3 px-3.5">Pelapor</th>
+              <th class="py-3 px-3.5">Lokasi / Barang</th>
+              <th class="py-3 px-3.5">Uraian Kerusakan</th>
+              <th class="py-3 px-3.5">Status</th>
+              <th class="py-3 px-3.5 admin-only hidden text-center">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="rusakTableBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL LOGIN GURU / ADMIN -->
+  <div id="authModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-xl">
+      <h3 id="authModalTitle" class="text-base font-bold text-slate-900">Login Akses</h3>
+      <p id="authModalDesc" class="text-xs text-slate-500">Masukkan PIN akses Anda.</p>
+      <input type="hidden" id="authTargetRole" value="admin" />
+      <div id="guruNameWrap" class="hidden">
+        <label class="text-xs font-medium text-slate-600">Nama Guru / Karyawan</label>
+        <input id="guruNameInput" type="text" placeholder="Contoh: Agus Susanto, S.Kom" class="w-full mt-1 px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-sky-500" />
+      </div>
+      <div>
+        <label class="text-xs font-medium text-slate-600">PIN Akses</label>
+        <input id="pinInput" type="password" placeholder="Masukkan PIN" class="w-full mt-1 px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-emerald-500" />
+      </div>
+      <p id="authError" class="text-xs text-red-600 hidden">PIN salah atau nama belum diisi.</p>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeModal('authModal')" class="px-4 py-2 text-xs font-medium bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer">Batal</button>
+        <button type="button" id="btnSubmitLogin" class="px-4 py-2 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg cursor-pointer">Masuk</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL BARCODE -->
+  <div id="barcodeModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 text-center shadow-xl">
+      <h3 class="text-base font-bold text-slate-900">Label Barcode Inventaris</h3>
+      <div id="barcodePrintArea" class="border border-slate-300 rounded-xl p-4 bg-white">
+        <p class="text-xs font-bold text-slate-700 uppercase">SMK Muhammadiyah 3 Klaten Utara</p>
+        <p id="bcNamaBarang" class="text-sm font-semibold text-slate-900 mt-0.5"></p>
+        <svg id="barcodeSvg" class="mx-auto my-2"></svg>
+        <p id="bcRuangInfo" class="text-xs text-slate-500"></p>
+      </div>
+      <div class="flex justify-center gap-2 no-print">
+        <button type="button" onclick="closeModal('barcodeModal')" class="px-4 py-2 text-xs font-medium bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer">Tutup</button>
+        <button type="button" onclick="window.print()" class="px-4 py-2 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg cursor-pointer">Cetak Label</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL TAMBAH / EDIT BARANG -->
+  <div id="barangModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-xl">
+      <h3 id="barangModalTitle" class="text-base font-bold text-slate-900">Tambah Barang Inventaris</h3>
+      <input type="hidden" id="barangEditId" />
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+        <div>
+          <label class="text-xs font-medium text-slate-600">No. Urut</label>
+          <input id="bNoUrut" type="text" placeholder="001" class="w-full mt-1 px-3 py-2 border border-slate-300 rounded-lg" />
+        </div>
+        <div>
+          <label class="text-xs font-medium text-slate-600">Kode Kategori</label>
+          <select id="bKategori" class="w-full mt-1 px-3 py-2 border border-slate-300 rounded-lg bg-white">
+            <option value="ELK">ELK (Elektronik / IT)</option>
+            <option value="MBL">MBL (Mebeler)</option>
+            <option value="PRK">PRK (Alat Praktik)</option>
+            <option value="KND">KND (Kendaraan)</option>
+            <option value="UMM">UMM (Umum)</option>
+          </select>
+        </div>
+        <div class="sm:col-span-2">
+          <label class="text-xs font-medium text-slate-600">Nama / Jenis Barang</label>
+          <input id="bJenis" type="text" placeholder="Contoh: Proyektor Epson EB-X500" class="w-full mt-1 px-3 py-2 border border-slate-300 rounded-lg" />
+        </div>
+        <div>
+          <label class="text-xs font-medium text-slate-600">Kode Ruang</label>
+          <input id="bRuang" type="text" placeholder="R-001" class="w-full mt-1 px-3 py-2 border border-slate-300 rounded-lg" />
+        </div>
+        <div>
+          <label class="text-xs font-medium text-slate-600">Asal Dana</label>
+          <select id="bAsal" class="w-full mt-1 px-3 py-2 border border-slate-300 rounded-lg bg-white">
+            <option value="BOS">BOS</option>
+            <option value="BOP">BOP</option>
+            <option value="YYS">Yayasan</option>
+            <option value="HBH">Hibah</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-xs font-medium text-slate-600">Tahun Perolehan</label>
+          <input id="bTahun" type="number" value="2026" class="w-full mt-1 px-3 py-2 border border-slate-300 rounded-lg" />
+        </div>
+        <div>
+          <label class="text-xs font-medium text-slate-600">Kondisi</label>
+          <select id="bKondisi" class="w-full mt-1 px-3 py-2 border border-slate-300 rounded-lg bg-white">
+            <option value="Baik">Baik</option>
+            <option value="Rusak Ringan">Rusak Ringan</option>
+            <option value="Rusak Berat">Rusak Berat</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeModal('barangModal')" class="px-4 py-2 text-xs font-medium bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer">Batal</button>
+        <button type="button" onclick="saveBarang()" class="px-4 py-2 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg cursor-pointer">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL TAMBAH RUANGAN -->
+  <div id="ruanganModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
+      <h3 class="text-base font-bold text-slate-900">Tambah Data Ruangan</h3>
+      <div class="space-y-3 text-sm">
+        <div>
+          <label class="text-xs font-medium text-slate-600">Kode Ruangan</label>
+          <input id="rKode" type="text" placeholder="R-AULA" class="w-full mt-1 px-3 py-2 border border-slate-300 rounded-lg" />
+        </div>
+        <div>
+          <label class="text-xs font-medium text-slate-600">Nama Ruangan</label>
+          <input id="rNama" type="text" placeholder="Aula Utama STEMGA" class="w-full mt-1 px-3 py-2 border border-slate-300 rounded-lg" />
+        </div>
+        <div>
+          <label class="text-xs font-medium text-slate-600">Penanggung Jawab</label>
+          <input id="rPj" type="text" placeholder="Nama Guru / Staf" class="w-full mt-1 px-3 py-2 border border-slate-300 rounded-lg" />
+        </div>
+        <div>
+          <label class="text-xs font-medium text-slate-600">Kondisi</label>
+          <select id="rKondisi" class="w-full mt-1 px-3 py-2 border border-slate-300 rounded-lg bg-white">
+            <option value="Baik">Baik</option>
+            <option value="Perlu Perawatan">Perlu Perawatan</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeModal('ruanganModal')" class="px-4 py-2 text-xs font-medium bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer">Batal</button>
+        <button type="button" onclick="saveRuangan()" class="px-4 py-2 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg cursor-pointer">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PEMINJAMAN RUANGAN, MOBIL & BARANG -->
+  <div id="pinjamModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-6 space-y-4 shadow-xl my-8">
+      <h3 id="pinjamModalTitle" class="text-base font-bold text-slate-900">Input Pemakaian Ruangan / Mobil / Barang</h3>
+      <input type="hidden" id="pinjamEditId" />
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+        <div>
+          <label class="text-xs font-medium text-slate-600">Jenis Pemakaian</label>
+          <select id="pTipe" onchange="toggleAsetFields()" class="w-full mt-1 px-3 py-2 border border-slate-300 rounded-lg bg-white">
+            <option value="Ruangan">Ruangan / Aula / Lab</option>
+            <option value="Mobil">Kendaraan / Mobil Operasional</option>
+            <option value="Barang">Barang / Alat Inventaris</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-xs font-medium text-slate-600">Status</label>
+          <select id="pStatus" class="w-full mt-1 px-3 py-2 border border-slate-300 rounded-lg bg-white">
+            <option value="Diajukan">Diajukan (Menunggu ACC)</option>
+            <option value="Disetujui">Disetujui (Terjadwal)</option>
+            <option value="Sedang Dipakai">Sedang Dipakai</option>
+            <option value="Selesai">Selesai</option>
+            <option value="Dibatalkan">Dibatalkan</option>
+          </select>
+        </div>
+
+        <!-- FIELD KHUSUS BARANG / ALAT -->
+        <div id="barangFields" class="sm:col-span-2 hidden grid-cols-1 sm:grid-cols-3 gap-3 bg-amber-50/70 p-3 rounded-xl border border-amber-200">
+          <div class="sm:col-span-2">
+            <label class="text-xs font-medium text-slate-600">Pilih dari Inventaris Barang (Opsional)</label>
+            <select id="pBarangSelect" onchange="applyBarangToPinjam()" class="w-full mt-1 px-3 py-1.5 border border-slate-300 rounded-lg bg-white text-sm">
+              <option value="">-- Ketik manual atau pilih barang --</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-medium text-slate-600">Jumlah Unit</label>
+            <input id="pJumlah" type="number" min="1" value="1" class="w-full mt-1 px-3 py-1.5 border border-slate-300 rounded-lg bg-white" />
+          </div>
+          <div class="sm:col-span-3">
+            <label class="text-xs font-medium text-slate-600">Kode Inventaris / Barcode</label>
+            <input id="pKodeBarang" type="text" placeholder="Otomatis terisi jika pilih dari inventaris" class="w-full mt-1 px-3 py-1.5 border border-slate-300 rounded-lg bg-white" />
+          </div>
+        </div>
+
+        <div class="sm:col-span-2">
+          <label class="text-xs font-medium text-slate-600">Nama Ruangan, Kendaraan, atau Barang</label>
+          <input id="pNamaAset" list="asetSuggestions" type="text" placeholder="Contoh: Aula Utama / Mobil Luxio / Proyektor Epson" class="w-full mt-1 px-3 py-2 border border-slate-300 rounded-lg" />
+          <datalist id="asetSuggestions">
+            <option value="Aula Utama STEMGA"></option>
+            <option value="Ruang Rapat Guru"></option>
+            <option value="Lab Komputer 1"></option>
+            <option value="Mobil Operasional Sekolah"></option>
+            <option value="Proyektor LCD Portable"></option>
+            <option value="Sound System Portable"></option>
+          </datalist>
+        </div>
+
+        <!-- FIELD KHUSUS MOBIL -->
+        <div id="mobilFields" class="sm:col-span-2 hidden grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <div>
+            <label class="text-xs font-medium text-slate-600">Plat Nomor</label>
+            <input id="pPlat" type="text" placeholder="AD 1234 XX" class="w-full mt-1 px-3 py-1.5 border border-slate-300 rounded-lg bg-white" />
+          </div>
+          <div>
+            <label class="text-xs font-medium text-slate-600">KM Awal</label>
+            <input id="pKmAwal" type="number" placeholder="45200" class="w-full mt-1 px-3 py-1.5 border border-slate-300 rounded-lg bg-white" />
+          </div>
+          <div>
+            <label class="text-xs font-medium text-slate-600">KM Akhir</label>
+            <input id="pKmAkhir" type="number" placeholder="45280" class="w-full mt-1 px-3 py-1.5 border border-slate-300 rounded-lg bg-white" />
+          </div>
+        </div>
+
+        <div>
+          <label class="text-xs font-medium text-slate-600">Nama Peminjam / Driver</label>
+          <input id="pPeminjam" type="text" placeholder="Nama Guru / Karyawan" class="w-full mt-1 px-3 py-2 border border-slate-300 rounded-lg" />
+        </div>
+        <div>
+          <label class="text-xs font-medium text-slate-600">Unit / Jurusan / Kelas</label>
+          <input id="pUnit" type="text" placeholder="Contoh: TKR / Kurikulum / OSIS" class="w-full mt-1 px-3 py-2 border border-slate-300 rounded-lg" />
+        </div>
+
+        <div>
+          <label class="text-xs font-medium text-slate-600">Tanggal Mulai</label>
+          <input id="pTglMulai" type="date" class="w-full mt-1 px-3 py-2 border border-slate-300 rounded-lg" />
+        </div>
+        <div>
+          <label class="text-xs font-medium text-slate-600">Jam Mulai</label>
+          <input id="pJamMulai" type="time" value="07:30" class="w-full mt-1 px-3 py-2 border border-slate-300 rounded-lg" />
+        </div>
+
+        <div>
+          <label class="text-xs font-medium text-slate-600">Tanggal Selesai</label>
+          <input id="pTglSelesai" type="date" class="w-full mt-1 px-3 py-2 border border-slate-300 rounded-lg" />
+        </div>
+        <div>
+          <label class="text-xs font-medium text-slate-600">Jam Selesai</label>
+          <input id="pJamSelesai" type="time" value="14:00" class="w-full mt-1 px-3 py-2 border border-slate-300 rounded-lg" />
+        </div>
+
+        <div class="sm:col-span-2">
+          <label class="text-xs font-medium text-slate-600">Keperluan / Tujuan Kegiatan</label>
+          <input id="pKeperluan" type="text" placeholder="Contoh: Rapat Wali Murid / Kunjungan Industri ke Solo" class="w-full mt-1 px-3 py-2 border border-slate-300 rounded-lg" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="text-xs font-medium text-slate-600">Catatan Kondisi / Keterangan Tambahan</label>
+          <input id="pCatatan" type="text" placeholder="Contoh: BBM penuh, kabel HDMI lengkap, kunci kembali ke Sarpras" class="w-full mt-1 px-3 py-2 border border-slate-300 rounded-lg" />
+        </div>
+      </div>
+
+      <p id="bentrokAlert" class="hidden text-xs text-red-600 bg-red-50 border border-red-200 p-2.5 rounded-lg font-medium"></p>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeModal('pinjamModal')" class="px-4 py-2 text-xs font-medium bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer">Batal</button>
+        <button type="button" onclick="savePeminjaman()" class="px-4 py-2 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg cursor-pointer">Simpan Jadwal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL LAPOR KERUSAKAN -->
+  <div id="rusakModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
+      <h3 class="text-base font-bold text-slate-900">Kirim Laporan Kerusakan</h3>
+      <div class="space-y-3 text-sm">
+        <div>
+          <label class="text-xs font-medium text-slate-600">Nama Pelapor</label>
+          <input id="kPelapor" type="text" placeholder="Nama Guru / Karyawan" class="w-full mt-1 px-3 py-2 border border-slate-300 rounded-lg" />
+        </div>
+        <div>
+          <label class="text-xs font-medium text-slate-600">Lokasi / Nama Barang</label>
+          <input id="kLokasi" type="text" placeholder="Contoh: AC Ruang X.T1" class="w-full mt-1 px-3 py-2 border border-slate-300 rounded-lg" />
+        </div>
+        <div>
+          <label class="text-xs font-medium text-slate-600">Uraian Kerusakan</label>
+          <textarea id="kUraian" rows="3" placeholder="Jelaskan kondisi kerusakannya..." class="w-full mt-1 px-3 py-2 border border-slate-300 rounded-lg"></textarea>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeModal('rusakModal')" class="px-4 py-2 text-xs font-medium bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer">Batal</button>
+        <button type="button" onclick="saveKerusakan()" class="px-4 py-2 text-xs font-semibold bg-amber-600 hover:bg-amber-700 text-white rounded-lg cursor-pointer">Kirim Laporan</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // KONFIGURASI PIN & SUPABASE
+    // ==========================================
+    const SUPABASE_URL = ''; // Isi URL Project Supabase Anda jika ingin cloud sync aktif
+    const SUPABASE_ANON_KEY = ''; // Isi Anon Key Supabase Anda
+    const ADMIN_PIN = '123456'; // PIN Login Admin Sarpras
+    const GURU_PIN = 'guru123'; // PIN Login Guru / Karyawan
+
+    const sb = (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase)
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    // ROLE: 'guest' | 'guru' | 'admin'
+    let userRole = sessionStorage.getItem('simsapras_role') || 'guest';
+    let userName = sessionStorage.getItem('simsapras_user') || '';
+    let chartKondisiInstance = null;
+    let chartKategoriInstance = null;
+
+    function isAdmin() { return userRole === 'admin'; }
+    function isGuru() { return userRole === 'guru'; }
+    function isLoggedIn() { return userRole === 'admin' || userRole === 'guru'; }
+
+    // STATE AMAN (ANTI ERROR PARSING)
+    let state = { barang: [], ruangan: [], peminjaman: [], kerusakan: [] };
+    try {
+      const saved = JSON.parse(localStorage.getItem('simsapras_stemga_v2'));
+      if (saved && typeof saved === 'object') {
+        state = {
+          barang: Array.isArray(saved.barang) ? saved.barang : [],
+          ruangan: Array.isArray(saved.ruangan) ? saved.ruangan : [],
+          peminjaman: Array.isArray(saved.peminjaman) ? saved.peminjaman : [],
+          kerusakan: Array.isArray(saved.kerusakan) ? saved.kerusakan : []
+        };
+      }
+    } catch (e) {
+      console.warn('Reset cache lokal rusak:', e);
+    }
+
+    function persistLocal() {
+      localStorage.setItem('simsapras_stemga_v2', JSON.stringify(state));
+    }
+
+    async function syncFromSupabase() {
+      if (!sb) return;
+      try {
+        const [bRes, rRes, pRes, kRes] = await Promise.all([
+          sb.from('barang').select('*').order('id', { ascending: false }),
+          sb.from('ruangan').select('*').order('id', { ascending: false }),
+          sb.from('peminjaman_aset').select('*').order('tgl_mulai', { ascending: false }),
+          sb.from('kerusakan').select('*').order('id', { ascending: false })
+        ]);
+        if (!bRes.error && bRes.data) state.barang = bRes.data;
+        if (!rRes.error && rRes.data) state.ruangan = rRes.data;
+        if (!pRes.error && pRes.data) state.peminjaman = pRes.data;
+        if (!kRes.error && kRes.data) state.kerusakan = kRes.data;
+        persistLocal();
+        renderAll();
+      } catch (e) {
+        console.warn('Mode lokal aktif:', e.message);
+      }
+    }
+
+    // ==========================================
+    // SISTEM LOGIN GURU & ADMIN
+    // ==========================================
+    function applyAuthUI() {
+      const badge = document.getElementById('roleBadge');
+      document.querySelectorAll('.admin-only').forEach(el => el.classList.toggle('hidden', !isAdmin()));
+      document.querySelectorAll('.logged-only').forEach(el => el.classList.toggle('hidden', !isLoggedIn()));
+      document.querySelectorAll('.guest-only').forEach(el => el.classList.toggle('hidden', isLoggedIn()));
+
+      if (isAdmin()) {
+        badge.textContent = 'Admin Sarpras';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700';
+      } else if (isGuru()) {
+        badge.textContent = `Guru: ${userName || 'Staf'}`;
+        badge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-sky-100 text-sky-700';
+      } else {
+        badge.textContent = 'Mode Umum';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600';
+      }
+    }
+
+    function openLoginModal(targetRole) {
+      document.getElementById('authTargetRole').value = targetRole;
+      document.getElementById('pinInput').value = '';
+      document.getElementById('authError').classList.add('hidden');
+      const guruWrap = document.getElementById('guruNameWrap');
+      const btnSubmit = document.getElementById('btnSubmitLogin');
+
+      if (targetRole === 'guru') {
+        document.getElementById('authModalTitle').textContent = 'Login Guru / Karyawan';
+        document.getElementById('authModalDesc').textContent = 'Masukkan nama dan PIN Guru untuk mengajukan peminjaman ruangan/mobil/barang.';
+        guruWrap.classList.remove('hidden');
+        document.getElementById('guruNameInput').value = userName;
+        btnSubmit.className = 'px-4 py-2 text-xs font-semibold bg-sky-600 hover:bg-sky-700 text-white rounded-lg cursor-pointer';
+      } else {
+        document.getElementById('authModalTitle').textContent = 'Login Admin Sarpras';
+        document.getElementById('authModalDesc').textContent = 'Masukkan PIN Admin untuk mengelola seluruh data Sarpras.';
+        guruWrap.classList.add('hidden');
+        btnSubmit.className = 'px-4 py-2 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg cursor-pointer';
+      }
+      openModal('authModal');
+      setTimeout(() => {
+        if (targetRole === 'guru') document.getElementById('guruNameInput').focus();
+        else document.getElementById('pinInput').focus();
+      }, 50);
+    }
+
+    function submitLogin() {
+      const targetRole = document.getElementById('authTargetRole').value;
+      const pin = document.getElementById('pinInput').value.trim();
+      const errEl = document.getElementById('authError');
+
+      if (targetRole === 'admin') {
+        if (pin === ADMIN_PIN) {
+          userRole = 'admin';
+          userName = 'Admin Sarpras';
+          sessionStorage.setItem('simsapras_role', 'admin');
+          sessionStorage.setItem('simsapras_user', userName);
+          closeModal('authModal');
+          applyAuthUI();
+          renderAll();
+        } else {
+          errEl.textContent = 'PIN Admin salah, silakan coba lagi.';
+          errEl.classList.remove('hidden');
+        }
+      } else {
+        const nama = document.getElementById('guruNameInput').value.trim();
+        if (!nama) {
+          errEl.textContent = 'Nama Guru / Karyawan wajib diisi.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        if (pin === GURU_PIN) {
+          userRole = 'guru';
+          userName = nama;
+          sessionStorage.setItem('simsapras_role', 'guru');
+          sessionStorage.setItem('simsapras_user', nama);
+          closeModal('authModal');
+          applyAuthUI();
+          renderAll();
+        } else {
+          errEl.textContent = 'PIN Guru salah, silakan coba lagi.';
+          errEl.classList.remove('hidden');
+        }
+      }
+    }
+
+    function logoutUser() {
+      userRole = 'guest';
+      userName = '';
+      sessionStorage.removeItem('simsapras_role');
+      sessionStorage.removeItem('simsapras_user');
+      applyAuthUI();
+      renderAll();
+    }
+
+    // ==========================================
+    // NAVIGASI TAB & MODAL
+    // ==========================================
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      const target = document.getElementById('tab-' + tabName);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        const active = b.dataset.tab === tabName;
+        b.className = active
+          ? 'tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-emerald-600 text-emerald-700 whitespace-nowrap cursor-pointer'
+          : 'tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap cursor-pointer';
+      });
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    // ==========================================
+    // INVENTARIS BARANG + BARCODE
+    // ==========================================
+    function formatKodeInventaris(item) {
+      return `${item.no_urut || '001'}/${item.kategori || 'UMM'}/${item.ruang || 'R-00'}/${item.asal || 'BOS'}/${item.tahun || '2026'}`;
+    }
+
+    function openBarangModal(id = null) {
+      if (!isAdmin()) return;
+      document.getElementById('barangEditId').value = id || '';
+      document.getElementById('barangModalTitle').textContent = id ? 'Edit Barang Inventaris' : 'Tambah Barang Inventaris';
+      if (id) {
+        const x = state.barang.find(i => i.id === id);
+        if (x) {
+          document.getElementById('bNoUrut').value = x.no_urut;
+          document.getElementById('bKategori').value = x.kategori;
+          document.getElementById('bJenis').value = x.jenis;
+          document.getElementById('bRuang').value = x.ruang;
+          document.getElementById('bAsal').value = x.asal;
+          document.getElementById('bTahun').value = x.tahun;
+          document.getElementById('bKondisi').value = x.kondisi;
+        }
+      } else {
+        const nextNum = String(state.barang.length + 1).padStart(3, '0');
+        document.getElementById('bNoUrut').value = nextNum;
+        document.getElementById('bJenis').value = '';
+        document.getElementById('bRuang').value = '';
+      }
+      openModal('barangModal');
+    }
+
+    async function saveBarang() {
+      if (!isAdmin()) return;
+      const editId = Number(document.getElementById('barangEditId').value);
+      const payload = {
+        no_urut: document.getElementById('bNoUrut').value.trim() || '001',
+        kategori: document.getElementById('bKategori').value,
+        jenis: document.getElementById('bJenis').value.trim(),
+        ruang: document.getElementById('bRuang').value.trim() || 'R-001',
+        asal: document.getElementById('bAsal').value,
+        tahun: Number(document.getElementById('bTahun').value) || 2026,
+        kondisi: document.getElementById('bKondisi').value
+      };
+      if (!payload.jenis) return alert('Nama barang wajib diisi.');
+
+      if (editId) {
+        const idx = state.barang.findIndex(i => i.id === editId);
+        if (idx > -1) state.barang[idx] = { ...state.barang[idx], ...payload };
+        if (sb) await sb.from('barang').update(payload).eq('id', editId);
+      } else {
+        const newItem = { id: Date.now(), ...payload };
+        state.barang.unshift(newItem);
+        if (sb) {
+          const { data } = await sb.from('barang').insert(payload).select().single();
+          if (data) state.barang[0] = data;
+        }
+      }
+      persistLocal();
+      closeModal('barangModal');
+      renderAll();
+    }
+
+    async function deleteBarang(id) {
+      if (!isAdmin() || !confirm('Hapus barang ini?')) return;
+      state.barang = state.barang.filter(i => i.id !== id);
+      if (sb) await sb.from('barang').delete().eq('id', id);
+      persistLocal();
+      renderAll();
+    }
+
+    function openBarcodeModal(id) {
+      const item = state.barang.find(i => i.id === id);
+      if (!item) return;
+      const kode = formatKodeInventaris(item);
+      document.getElementById('bcNamaBarang').textContent = item.jenis;
+      document.getElementById('bcRuangInfo').textContent = `Ruang: ${item.ruang} | Kondisi: ${item.kondisi}`;
+      if (window.JsBarcode) {
+        JsBarcode('#barcodeSvg', kode, {
+          format: 'CODE128',
+          width: 1.8,
+          height: 55,
+          displayValue: true,
+          fontSize: 13
+        });
+      }
+      openModal('barcodeModal');
+    }
+
+    function renderBarang() {
+      const q = document.getElementById('searchBarang').value.toLowerCase();
+      const fk = document.getElementById('filterKondisi').value;
+      const tbody = document.getElementById('barangTableBody');
+
+      const filtered = state.barang.filter(x => {
+        const kode = formatKodeInventaris(x).toLowerCase();
+        const matchQ = kode.includes(q) || (x.jenis || '').toLowerCase().includes(q) || (x.ruang || '').toLowerCase().includes(q);
+        const matchK = !fk || x.kondisi === fk;
+        return matchQ && matchK;
+      });
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400 text-xs">Belum ada data barang inventaris.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(x => {
+        const badgeColor = x.kondisi === 'Baik' ? 'bg-emerald-100 text-emerald-700' : x.kondisi === 'Rusak Ringan' ? 'bg-amber-100 text-amber-700' : 'bg-red-100 text-red-700';
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3.5 font-mono text-xs font-semibold text-slate-700">${formatKodeInventaris(x)}</td>
+            <td class="py-2.5 px-3.5 font-medium text-slate-900">${x.jenis}</td>
+            <td class="py-2.5 px-3.5 text-slate-600">${x.kategori}</td>
+            <td class="py-2.5 px-3.5 text-slate-600">${x.ruang}</td>
+            <td class="py-2.5 px-3.5 text-slate-600">${x.asal} (${x.tahun})</td>
+            <td class="py-2.5 px-3.5"><span class="px-2.5 py-0.5 rounded-full text-xs font-medium ${badgeColor}">${x.kondisi}</span></td>
+            <td class="py-2.5 px-3.5 text-center space-x-1 whitespace-nowrap">
+              <button type="button" onclick="openBarcodeModal(${x.id})" class="px-2.5 py-1 text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 rounded cursor-pointer">Barcode</button>
+              ${isAdmin() ? `
+                <button type="button" onclick="openBarangModal(${x.id})" class="px-2.5 py-1 text-xs bg-blue-50 text-blue-600 hover:bg-blue-100 rounded cursor-pointer">Edit</button>
+                <button type="button" onclick="deleteBarang(${x.id})" class="px-2.5 py-1 text-xs bg-red-50 text-red-600 hover:bg-red-100 rounded cursor-pointer">Hapus</button>
+              ` : ''}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // ==========================================
+    // DATA RUANGAN
+    // ==========================================
+    function openRuanganModal() {
+      if (!isAdmin()) return;
+      document.getElementById('rKode').value = '';
+      document.getElementById('rNama').value = '';
+      document.getElementById('rPj').value = '';
+      openModal('ruanganModal');
+    }
+
+    async function saveRuangan() {
+      if (!isAdmin()) return;
+      const payload = {
+        kode: document.getElementById('rKode').value.trim(),
+        nama: document.getElementById('rNama').value.trim(),
+        pj: document.getElementById('rPj').value.trim(),
+        kondisi: document.getElementById('rKondisi').value
+      };
+      if (!payload.kode || !payload.nama) return alert('Kode dan nama ruangan wajib diisi.');
+      state.ruangan.unshift({ id: Date.now(), ...payload });
+      if (sb) await sb.from('ruangan').insert(payload);
+      persistLocal();
+      closeModal('ruanganModal');
+      renderAll();
+    }
+
+    async function deleteRuangan(id) {
+      if (!isAdmin() || !confirm('Hapus ruangan ini?')) return;
+      state.ruangan = state.ruangan.filter(r => r.id !== id);
+      if (sb) await sb.from('ruangan').delete().eq('id', id);
+      persistLocal();
+      renderAll();
+    }
+
+    function renderRuangan() {
+      const q = document.getElementById('searchRuangan').value.toLowerCase();
+      const tbody = document.getElementById('ruanganTableBody');
+      const filtered = state.ruangan.filter(r => (r.kode || '').toLowerCase().includes(q) || (r.nama || '').toLowerCase().includes(q));
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400 text-xs">Belum ada data ruangan.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2.5 px-3.5 font-mono text-xs font-semibold">${r.kode}</td>
+          <td class="py-2.5 px-3.5 font-medium text-slate-900">${r.nama}</td>
+          <td class="py-2.5 px-3.5 text-slate-600">${r.pj || '-'}</td>
+          <td class="py-2.5 px-3.5"><span class="px-2.5 py-0.5 rounded-full text-xs bg-emerald-100 text-emerald-700">${r.kondisi}</span></td>
+          <td class="py-2.5 px-3.5 admin-only ${isAdmin() ? '' : 'hidden'} text-center">
+            <button type="button" onclick="deleteRuangan(${r.id})" class="px-2.5 py-1 text-xs bg-red-50 text-red-600 rounded cursor-pointer">Hapus</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // ==========================================
+    // PEMINJAMAN RUANGAN, MOBIL & BARANG
+    // ==========================================
+    function populateBarangDropdown() {
+      const sel = document.getElementById('pBarangSelect');
+      if (!sel) return;
+      sel.innerHTML = '<option value="">-- Ketik manual atau pilih barang --</option>' +
+        state.barang.map(b => {
+          const kode = formatKodeInventaris(b);
+          return `<option value="${b.id}" data-nama="${b.jenis}" data-kode="${kode}">${kode} - ${b.jenis}</option>`;
+        }).join('');
+    }
+
+    function applyBarangToPinjam() {
+      const sel = document.getElementById('pBarangSelect');
+      const opt = sel.options[sel.selectedIndex];
+      if (!opt || !opt.value) return;
+      document.getElementById('pNamaAset').value = opt.dataset.nama || '';
+      document.getElementById('pKodeBarang').value = opt.dataset.kode || '';
+    }
+
+    function toggleAsetFields() {
+      const tipe = document.getElementById('pTipe').value;
+      const mobilBox = document.getElementById('mobilFields');
+      const barangBox = document.getElementById('barangFields');
+
+      mobilBox.classList.toggle('hidden', tipe !== 'Mobil');
+      mobilBox.classList.toggle('grid', tipe === 'Mobil');
+
+      barangBox.classList.toggle('hidden', tipe !== 'Barang');
+      barangBox.classList.toggle('grid', tipe === 'Barang');
+
+      if (tipe === 'Barang') populateBarangDropdown();
+    }
+
+    function openPinjamModal(id = null) {
+      if (!isLoggedIn()) return;
+      document.getElementById('bentrokAlert').classList.add('hidden');
+      document.getElementById('pinjamEditId').value = id || '';
+      document.getElementById('pinjamModalTitle').textContent = id
+        ? 'Edit Jadwal Pemakaian'
+        : isGuru() ? 'Ajukan Peminjaman Ruangan / Mobil / Barang' : 'Input Pemakaian Ruangan / Mobil / Barang';
+
+      const statusSelect = document.getElementById('pStatus');
+      // Jika Guru yang mengajukan, kunci status awal ke 'Diajukan'
+      statusSelect.disabled = isGuru();
+
+      const today = new Date().toISOString().split('T')[0];
+      if (id && isAdmin()) {
+        const p = state.peminjaman.find(i => i.id === id);
+        if (p) {
+          document.getElementById('pTipe').value = p.tipe_aset;
+          statusSelect.value = p.status;
+          document.getElementById('pNamaAset').value = p.nama_aset;
+          document.getElementById('pPlat').value = p.plat_nomor || '';
+          document.getElementById('pKmAwal').value = p.km_awal || '';
+          document.getElementById('pKmAkhir').value = p.km_akhir || '';
+          document.getElementById('pJumlah').value = p.jumlah || 1;
+          document.getElementById('pKodeBarang').value = p.kode_barang || '';
+          document.getElementById('pPeminjam').value = p.peminjam;
+          document.getElementById('pUnit').value = p.unit_kelas || '';
+          document.getElementById('pTglMulai').value = p.tgl_mulai;
+          document.getElementById('pJamMulai').value = p.jam_mulai;
+          document.getElementById('pTglSelesai').value = p.tgl_selesai;
+          document.getElementById('pJamSelesai').value = p.jam_selesai;
+          document.getElementById('pKeperluan').value = p.keperluan;
+          document.getElementById('pCatatan').value = p.catatan || '';
+        }
+      } else {
+        document.getElementById('pTipe').value = 'Ruangan';
+        statusSelect.value = isGuru() ? 'Diajukan' : 'Disetujui';
+        document.getElementById('pNamaAset').value = '';
+        document.getElementById('pPlat').value = '';
+        document.getElementById('pKmAwal').value = '';
+        document.getElementById('pKmAkhir').value = '';
+        document.getElementById('pJumlah').value = 1;
+        document.getElementById('pKodeBarang').value = '';
+        document.getElementById('pPeminjam').value = isGuru() ? userName : '';
+        document.getElementById('pUnit').value = '';
+        document.getElementById('pTglMulai').value = today;
+        document.getElementById('pJamMulai').value = '07:30';
+        document.getElementById('pTglSelesai').value = today;
+        document.getElementById('pJamSelesai').value = '14:00';
+        document.getElementById('pKeperluan').value = '';
+        document.getElementById('pCatatan').value = '';
+      }
+      toggleAsetFields();
+      openModal('pinjamModal');
+    }
+
+    function cekBentrokJadwal(candidate, ignoreId = null) {
+      if (!['Diajukan', 'Disetujui', 'Sedang Dipakai'].includes(candidate.status)) return null;
+      const startA = new Date(`${candidate.tgl_mulai}T${candidate.jam_mulai}`).getTime();
+      const endA = new Date(`${candidate.tgl_selesai}T${candidate.jam_selesai}`).getTime();
+      const targetName = candidate.nama_aset.trim().toLowerCase();
+
+      const overlapping = state.peminjaman.filter(item => {
+        if (ignoreId && item.id === ignoreId) return false;
+        if (!['Disetujui', 'Sedang Dipakai'].includes(item.status)) return false;
+        if (item.nama_aset.trim().toLowerCase() !== targetName) return false;
+        const startB = new Date(`${item.tgl_mulai}T${item.jam_mulai}`).getTime();
+        const endB = new Date(`${item.tgl_selesai}T${item.jam_selesai}`).getTime();
+        return startA < endB && endA > startB;
+      });
+
+      if (!overlapping.length) return null;
+
+      if (candidate.tipe_aset === 'Barang') {
+        const stokInventaris = state.barang.filter(b => b.jenis.trim().toLowerCase() === targetName && b.kondisi !== 'Rusak Berat').length;
+        const totalStok = stokInventaris > 0 ? stokInventaris : 1;
+        const terpakai = overlapping.reduce((sum, x) => sum + (Number(x.jumlah) || 1), 0);
+        if (terpakai + (Number(candidate.jumlah) || 1) > totalStok) {
+          return {
+            ...overlapping[0],
+            pesanKhusus: `Stok barang tidak cukup! "${candidate.nama_aset}" tersedia ${totalStok} unit, sudah dipesan ${terpakai} unit pada jam tersebut.`
+          };
+        }
+        return null;
+      }
+
+      return overlapping[0];
+    }
+
+    async function savePeminjaman() {
+      if (!isLoggedIn()) return;
+      const editId = Number(document.getElementById('pinjamEditId').value);
+      const tipe = document.getElementById('pTipe').value;
+      const payload = {
+        tipe_aset: tipe,
+        nama_aset: document.getElementById('pNamaAset').value.trim(),
+        plat_nomor: tipe === 'Mobil' ? document.getElementById('pPlat').value.trim() : '',
+        kode_barang: tipe === 'Barang' ? document.getElementById('pKodeBarang').value.trim() : '',
+        jumlah: tipe === 'Barang' ? Math.max(1, Number(document.getElementById('pJumlah').value) || 1) : 1,
+        peminjam: document.getElementById('pPeminjam').value.trim(),
+        unit_kelas: document.getElementById('pUnit').value.trim(),
+        tgl_mulai: document.getElementById('pTglMulai').value,
+        jam_mulai: document.getElementById('pJamMulai').value,
+        tgl_selesai: document.getElementById('pTglSelesai').value,
+        jam_selesai: document.getElementById('pJamSelesai').value,
+        keperluan: document.getElementById('pKeperluan').value.trim(),
+        status: isGuru() ? 'Diajukan' : document.getElementById('pStatus').value,
+        km_awal: tipe === 'Mobil' && document.getElementById('pKmAwal').value ? Number(document.getElementById('pKmAwal').value) : null,
+        km_akhir: tipe === 'Mobil' && document.getElementById('pKmAkhir').value ? Number(document.getElementById('pKmAkhir').value) : null,
+        catatan: document.getElementById('pCatatan').value.trim()
+      };
+
+      if (!payload.nama_aset || !payload.peminjam || !payload.tgl_mulai || !payload.keperluan) {
+        return alert('Nama aset/ruangan/barang, peminjam, tanggal, dan keperluan wajib diisi.');
+      }
+
+      const bentrok = cekBentrokJadwal(payload, editId || null);
+      if (bentrok) {
+        const alertEl = document.getElementById('bentrokAlert');
+        alertEl.textContent = bentrok.pesanKhusus
+          ? bentrok.pesanKhusus
+          : `Jadwal bentrok! "${bentrok.nama_aset}" sudah dipakai oleh ${bentrok.peminjam} (${bentrok.tgl_mulai} ${bentrok.jam_mulai} - ${bentrok.jam_selesai}) untuk "${bentrok.keperluan}".`;
+        alertEl.classList.remove('hidden');
+        return;
+      }
+
+      if (editId && isAdmin()) {
+        const idx = state.peminjaman.findIndex(i => i.id === editId);
+        if (idx > -1) state.peminjaman[idx] = { ...state.peminjaman[idx], ...payload };
+        if (sb) await sb.from('peminjaman_aset').update(payload).eq('id', editId);
+      } else {
+        const newRow = { id: Date.now(), ...payload };
+        state.peminjaman.unshift(newRow);
+        if (sb) {
+          const { data } = await sb.from('peminjaman_aset').insert(payload).select().single();
+          if (data) state.peminjaman[0] = data;
+        }
+      }
+
+      persistLocal();
+      closeModal('pinjamModal');
+      renderAll();
+    }
+
+    async function setujuiPinjam(id) {
+      if (!isAdmin()) return;
+      const idx = state.peminjaman.findIndex(i => i.id === id);
+      if (idx === -1) return;
+      state.peminjaman[idx].status = 'Disetujui';
+      if (sb) await sb.from('peminjaman_aset').update({ status: 'Disetujui' }).eq('id', id);
+      persistLocal();
+      renderAll();
+    }
+
+    async function selesaikanPinjam(id) {
+      if (!isAdmin()) return;
+      const idx = state.peminjaman.findIndex(i => i.id === id);
+      if (idx === -1) return;
+      const item = state.peminjaman[idx];
+      let kmAkhir = item.km_akhir;
+      let catatanBaru = item.catatan || '';
+
+      if (item.tipe_aset === 'Mobil') {
+        const inputKm = prompt(`Masukkan KM Akhir untuk ${item.nama_aset} (KM Awal: ${item.km_awal || '-'}):`, item.km_akhir || '');
+        if (inputKm === null) return;
+        kmAkhir = inputKm ? Number(inputKm) : null;
+      } else if (item.tipe_aset === 'Barang') {
+        const ketKembali = prompt(`Catatan pengembalian untuk ${item.nama_aset} (${item.jumlah || 1} unit):`, catatanBaru || 'Kembali lengkap & kondisi baik');
+        if (ketKembali === null) return;
+        catatanBaru = ketKembali.trim();
+      }
+
+      state.peminjaman[idx] = { ...item, status: 'Selesai', km_akhir: kmAkhir, catatan: catatanBaru };
+      if (sb) await sb.from('peminjaman_aset').update({ status: 'Selesai', km_akhir: kmAkhir, catatan: catatanBaru }).eq('id', id);
+      persistLocal();
+      renderAll();
+    }
+
+    async function deletePinjam(id) {
+      if (!isAdmin() || !confirm('Hapus jadwal pemakaian ini?')) return;
+      state.peminjaman = state.peminjaman.filter(i => i.id !== id);
+      if (sb) await sb.from('peminjaman_aset').delete().eq('id', id);
+      persistLocal();
+      renderAll();
+    }
+
+    function renderPeminjaman() {
+      const q = document.getElementById('searchPinjam').value.toLowerCase();
+      const ft = document.getElementById('filterTipePinjam').value;
+      const fs = document.getElementById('filterStatusPinjam').value;
+      const tbody = document.getElementById('pinjamTableBody');
+
+      const filtered = state.peminjaman.filter(p => {
+        const matchQ = (p.nama_aset || '').toLowerCase().includes(q)
+          || (p.peminjam || '').toLowerCase().includes(q)
+          || (p.keperluan || '').toLowerCase().includes(q)
+          || (p.plat_nomor || '').toLowerCase().includes(q)
+          || (p.kode_barang || '').toLowerCase().includes(q);
+        const matchT = !ft || p.tipe_aset === ft;
+        const matchS = !fs || p.status === fs;
+        return matchQ && matchT && matchS;
+      });
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400 text-xs">Belum ada data peminjaman ruangan, mobil, atau barang.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(p => {
+        const tipeBadge = p.tipe_aset === 'Mobil'
+          ? 'bg-sky-100 text-sky-700'
+          : p.tipe_aset === 'Barang'
+          ? 'bg-amber-100 text-amber-700'
+          : 'bg-indigo-100 text-indigo-700';
+        const statusBadge = p.status === 'Selesai'
+          ? 'bg-slate-100 text-slate-600'
+          : p.status === 'Dibatalkan'
+          ? 'bg-red-100 text-red-700'
+          : p.status === 'Diajukan'
+          ? 'bg-purple-100 text-purple-700'
+          : p.status === 'Sedang Dipakai'
+          ? 'bg-amber-100 text-amber-700'
+          : 'bg-emerald-100 text-emerald-700';
+
+        const detailSub = p.tipe_aset === 'Mobil'
+          ? `<div class="text-xs text-slate-500 mt-0.5">${p.plat_nomor ? `Plat: <b>${p.plat_nomor}</b>` : ''} ${p.km_awal != null ? `| KM: ${p.km_awal} &rarr; ${p.km_akhir ?? '...'}` : ''}</div>`
+          : p.tipe_aset === 'Barang'
+          ? `<div class="text-xs text-slate-500 mt-0.5">Jumlah: <b>${p.jumlah || 1} unit</b> ${p.kode_barang ? `| Kode: <span class="font-mono">${p.kode_barang}</span>` : ''}</div>`
+          : '';
+
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3.5"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${tipeBadge}">${p.tipe_aset}</span></td>
+            <td class="py-2.5 px-3.5">
+              <div class="font-semibold text-slate-900">${p.nama_aset}</div>
+              ${detailSub}
+            </td>
+            <td class="py-2.5 px-3.5">
+              <div class="font-medium text-slate-800">${p.peminjam}</div>
+              <div class="text-xs text-slate-500">${p.unit_kelas || '-'}</div>
+            </td>
+            <td class="py-2.5 px-3.5 text-xs text-slate-700 whitespace-nowrap">
+              <div>${p.tgl_mulai} (${p.jam_mulai})</div>
+              <div class="text-slate-400">s.d. ${p.tgl_selesai} (${p.jam_selesai})</div>
+            </td>
+            <td class="py-2.5 px-3.5">
+              <div class="text-slate-800">${p.keperluan}</div>
+              ${p.catatan ? `<div class="text-xs text-slate-500 mt-0.5">${p.catatan}</div>` : ''}
+            </td>
+            <td class="py-2.5 px-3.5"><span class="px-2.5 py-0.5 rounded-full text-xs font-medium ${statusBadge}">${p.status}</span></td>
+            <td class="py-2.5 px-3.5 admin-only ${isAdmin() ? '' : 'hidden'} text-center space-x-1 whitespace-nowrap">
+              ${p.status === 'Diajukan' ? `<button type="button" onclick="setujuiPinjam(${p.id})" class="px-2 py-1 text-xs bg-purple-50 text-purple-700 hover:bg-purple-100 rounded cursor-pointer">ACC</button>` : ''}
+              ${p.status !== 'Selesai' ? `<button type="button" onclick="selesaikanPinjam(${p.id})" class="px-2 py-1 text-xs bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded cursor-pointer">Selesai</button>` : ''}
+              <button type="button" onclick="openPinjamModal(${p.id})" class="px-2 py-1 text-xs bg-blue-50 text-blue-600 hover:bg-blue-100 rounded cursor-pointer">Edit</button>
+              <button type="button" onclick="deletePinjam(${p.id})" class="px-2 py-1 text-xs bg-red-50 text-red-600 hover:bg-red-100 rounded cursor-pointer">Hapus</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function exportPeminjamanCSV() {
+      const headers = ['Jenis', 'Nama Aset', 'Kode Barang', 'Jumlah Unit', 'Plat Nomor', 'Peminjam', 'Unit/Kelas', 'Tgl Mulai', 'Jam Mulai', 'Tgl Selesai', 'Jam Selesai', 'Keperluan', 'Status', 'KM Awal', 'KM Akhir', 'Catatan'];
+      const rows = state.peminjaman.map(p => [
+        p.tipe_aset, p.nama_aset, p.kode_barang || '', p.jumlah || 1, p.plat_nomor || '', p.peminjam, p.unit_kelas || '',
+        p.tgl_mulai, p.jam_mulai, p.tgl_selesai, p.jam_selesai, p.keperluan, p.status,
+        p.km_awal ?? '', p.km_akhir ?? '', p.catatan || ''
+      ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
+
+      const blob = new Blob([[headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `rekap-peminjaman-stemga-${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+    }
+
+    // ==========================================
+    // LAPORAN KERUSAKAN
+    // ==========================================
+    function openRusakModal() {
+      document.getElementById('kPelapor').value = isGuru() ? userName : '';
+      document.getElementById('kLokasi').value = '';
+      document.getElementById('kUraian').value = '';
+      openModal('rusakModal');
+    }
+
+    async function saveKerusakan() {
+      const payload = {
+        tanggal: new Date().toISOString().slice(0, 10),
+        pelapor: document.getElementById('kPelapor').value.trim(),
+        lokasi: document.getElementById('kLokasi').value.trim(),
+        uraian: document.getElementById('kUraian').value.trim(),
+        status: 'Menunggu'
+      };
+      if (!payload.pelapor || !payload.lokasi || !payload.uraian) return alert('Lengkapi semua kolom laporan.');
+      state.kerusakan.unshift({ id: Date.now(), ...payload });
+      if (sb) await sb.from('kerusakan').insert(payload);
+      persistLocal();
+      closeModal('rusakModal');
+      renderAll();
+    }
+
+    async function toggleStatusRusak(id) {
+      if (!isAdmin()) return;
+      const idx = state.kerusakan.findIndex(k => k.id === id);
+      if (idx === -1) return;
+      const next = state.kerusakan[idx].status === 'Menunggu' ? 'Selesai Diperbaiki' : 'Menunggu';
+      state.kerusakan[idx].status = next;
+      if (sb) await sb.from('kerusakan').update({ status: next }).eq('id', id);
+      persistLocal();
+      renderAll();
+    }
+
+    function renderKerusakan() {
+      const tbody = document.getElementById('rusakTableBody');
+      if (!state.kerusakan.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400 text-xs">Belum ada laporan kerusakan.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = state.kerusakan.map(k => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2.5 px-3.5 text-xs text-slate-600">${k.tanggal}</td>
+          <td class="py-2.5 px-3.5 font-medium text-slate-900">${k.pelapor}</td>
+          <td class="py-2.5 px-3.5 text-slate-700">${k.lokasi}</td>
+          <td class="py-2.5 px-3.5 text-slate-600">${k.uraian}</td>
+          <td class="py-2.5 px-3.5"><span class="px-2.5 py-0.5 rounded-full text-xs ${k.status === 'Menunggu' ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700'}">${k.status}</span></td>
+          <td class="py-2.5 px-3.5 admin-only ${isAdmin() ? '' : 'hidden'} text-center">
+            <button type="button" onclick="toggleStatusRusak(${k.id})" class="px-2.5 py-1 text-xs bg-blue-50 text-blue-600 rounded cursor-pointer">Ubah Status</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // ==========================================
+    // DASBOR & CHARTS
+    // ==========================================
+    function renderDasbor() {
+      document.getElementById('statTotalBarang').textContent = state.barang.length;
+      document.getElementById('statTotalRuangan').textContent = state.ruangan.length;
+      const aktifPinjam = state.peminjaman.filter(p => ['Diajukan', 'Disetujui', 'Sedang Dipakai'].includes(p.status));
+      document.getElementById('statPinjamAktif').textContent = aktifPinjam.length;
+      document.getElementById('statRusakAktif').textContent = state.kerusakan.filter(k => k.status === 'Menunggu').length;
+
+      const dBody = document.getElementById('dasborPinjamBody');
+      if (!aktifPinjam.length) {
+        dBody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400 text-xs">Tidak ada jadwal pemakaian ruangan, mobil, atau barang aktif saat ini.</td></tr>`;
+      } else {
+        dBody.innerHTML = aktifPinjam.slice(0, 5).map(p => {
+          const ekstra = p.tipe_aset === 'Mobil' && p.plat_nomor
+            ? ` (${p.plat_nomor})`
+            : p.tipe_aset === 'Barang'
+            ? ` (${p.jumlah || 1} unit)`
+            : '';
+          return `
+            <tr>
+              <td class="py-2 px-3 text-xs font-semibold">${p.tipe_aset}</td>
+              <td class="py-2 px-3 font-medium text-slate-900">${p.nama_aset}${ekstra}</td>
+              <td class="py-2 px-3 text-slate-600">${p.peminjam}</td>
+              <td class="py-2 px-3 text-xs text-slate-600">${p.tgl_mulai} ${p.jam_mulai} - ${p.jam_selesai}</td>
+              <td class="py-2 px-3 text-slate-700">${p.keperluan}</td>
+              <td class="py-2 px-3"><span class="px-2 py-0.5 rounded-full text-xs bg-emerald-100 text-emerald-700">${p.status}</span></td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      if (!window.Chart) return;
+      const baik = state.barang.filter(b => b.kondisi === 'Baik').length;
+      const ringan = state.barang.filter(b => b.kondisi === 'Rusak Ringan').length;
+      const berat = state.barang.filter(b => b.kondisi === 'Rusak Berat').length;
+
+      if (chartKondisiInstance) chartKondisiInstance.destroy();
+      chartKondisiInstance = new Chart(document.getElementById('chartKondisi'), {
+        type: 'doughnut',
+        data: {
+          labels: ['Baik', 'Rusak Ringan', 'Rusak Berat'],
+          datasets: [{
+            data: [baik, ringan, berat],
+            backgroundColor: ['#10b981', '#f59e0b', '#ef4444']
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+
+      const cats = ['ELK', 'MBL', 'PRK', 'KND', 'UMM'];
+      const catCounts = cats.map(c => state.barang.filter(b => b.kategori === c).length);
+
+      if (chartKategoriInstance) chartKategoriInstance.destroy();
+      chartKategoriInstance = new Chart(document.getElementById('chartKategori'), {
+        type: 'bar',
+        data: {
+          labels: ['Elektronik', 'Mebeler', 'Alat Praktik', 'Kendaraan', 'Umum'],
+          datasets: [{
+            label: 'Jumlah Unit',
+            data: catCounts,
+            backgroundColor: '#059669',
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+        }
+      });
+    }
+
+    // ==========================================
+    // BACKUP & RESTORE JSON
+    // ==========================================
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `backup-simsapras-stemga-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          state = {
+            barang: parsed.barang || [],
+            ruangan: parsed.ruangan || [],
+            peminjaman: parsed.peminjaman || [],
+            kerusakan: parsed.kerusakan || []
+          };
+          persistLocal();
+          renderAll();
+          alert('Data backup berhasil dipulihkan!');
+        } catch {
+          alert('File JSON tidak valid.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function renderAll() {
+      renderDasbor();
+      renderBarang();
+      renderRuangan();
+      renderPeminjaman();
+      renderKerusakan();
+    }
+
+    // ==========================================
+    // EVENT LISTENERS UTAMA (ANTI MACET KLIK)
+    // ==========================================
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('btnLoginGuru').addEventListener('click', () => openLoginModal('guru'));
+      document.getElementById('btnLoginAdmin').addEventListener('click', () => openLoginModal('admin'));
+      document.getElementById('btnLogout').addEventListener('click', logoutUser);
+      document.getElementById('btnSubmitLogin').addEventListener('click', submitLogin);
+      document.getElementById('btnBackup').addEventListener('click', exportBackup);
+      document.getElementById('inputRestoreFile').addEventListener('change', importBackup);
+
+      document.getElementById('pinInput').addEventListener('keydown', e => {
+        if (e.key === 'Enter') submitLogin();
+      });
+
+      document.querySelectorAll('#mainNav .tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      applyAuthUI();
+      renderAll();
+      syncFromSupabase();
+    });
+  </script>
+</body>
+</html>
