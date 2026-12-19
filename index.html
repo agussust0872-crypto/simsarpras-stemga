@@ -238,6 +238,23 @@
         </table>
       </div>
     </section>
+<!-- FIELD KHUSUS BARANG / ALAT -->
+<div id="barangFields" class="sm:col-span-2 hidden grid-cols-1 sm:grid-cols-3 gap-3 bg-amber-50/70 p-3 rounded-xl border border-amber-200">
+  <div class="sm:col-span-2">
+    <label class="text-xs font-medium text-slate-600">Pilih dari Inventaris Barang (Opsional)</label>
+    <select id="pBarangSelect" onchange="applyBarangToPinjam()" class="w-full mt-1 px-3 py-1.5 border border-slate-300 rounded-lg bg-white text-sm">
+      <option value="">-- Ketik manual atau pilih barang --</option>
+    </select>
+  </div>
+  <div>
+    <label class="text-xs font-medium text-slate-600">Jumlah Unit</label>
+    <input id="pJumlah" type="number" min="1" value="1" class="w-full mt-1 px-3 py-1.5 border border-slate-300 rounded-lg bg-white" />
+  </div>
+  <div class="sm:col-span-3">
+    <label class="text-xs font-medium text-slate-600">Kode Inventaris / Barcode</label>
+    <input id="pKodeBarang" type="text" placeholder="Otomatis terisi jika pilih inventaris" class="w-full mt-1 px-3 py-1.5 border border-slate-300 rounded-lg bg-white" />
+  </div>
+</div>
 
     <!-- TAB LAPORAN KERUSAKAN -->
     <section id="tab-kerusakan" class="tab-panel hidden space-y-4">
