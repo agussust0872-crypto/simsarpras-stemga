@@ -43,7 +43,7 @@
           <input type="file" id="inputRestoreFile" accept=".json" class="hidden" />
         </label>
 
-        <!-- TOMBOL LOGIN GURU & LOGIN ADMIN -->
+        <!-- TOMBOL LOGIN GURU & LOGIN ADMIN (SUPABASE AUTH) -->
         <button type="button" id="btnLoginGuru" class="guest-only px-3.5 py-1.5 text-xs font-semibold bg-sky-600 hover:bg-sky-700 text-white rounded-lg shadow-sm cursor-pointer">
           Login Guru
         </button>
@@ -281,21 +281,21 @@
 
   </main>
 
-  <!-- MODAL LOGIN GURU / ADMIN -->
+  <!-- MODAL LOGIN EMAIL & PASSWORD (SUPABASE AUTH) -->
   <div id="authModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-xl">
-      <h3 id="authModalTitle" class="text-base font-bold text-slate-900">Login Akses</h3>
-      <p id="authModalDesc" class="text-xs text-slate-500">Masukkan PIN akses Anda.</p>
+      <h3 id="authModalTitle" class="text-base font-bold text-slate-900">Login SIMSAPRAS</h3>
+      <p id="authModalDesc" class="text-xs text-slate-500">Masuk menggunakan Email dan Password terdaftar di Supabase.</p>
       <input type="hidden" id="authTargetRole" value="admin" />
-      <div id="guruNameWrap" class="hidden">
-        <label class="text-xs font-medium text-slate-600">Nama Guru / Karyawan</label>
-        <input id="guruNameInput" type="text" placeholder="Contoh: Agus Susanto, S.Kom" class="w-full mt-1 px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-sky-500" />
+      <div>
+        <label class="text-xs font-medium text-slate-600">Email</label>
+        <input id="emailInput" type="email" placeholder="nama@stemga.xyz" class="w-full mt-1 px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-emerald-500" />
       </div>
       <div>
-        <label class="text-xs font-medium text-slate-600">PIN Akses</label>
-        <input id="pinInput" type="password" placeholder="Masukkan PIN" class="w-full mt-1 px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-emerald-500" />
+        <label class="text-xs font-medium text-slate-600">Password</label>
+        <input id="passwordInput" type="password" placeholder="Masukkan password" class="w-full mt-1 px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-emerald-500" />
       </div>
-      <p id="authError" class="text-xs text-red-600 hidden">PIN salah atau nama belum diisi.</p>
+      <p id="authError" class="text-xs text-red-600 hidden"></p>
       <div class="flex justify-end gap-2">
         <button type="button" onclick="closeModal('authModal')" class="px-4 py-2 text-xs font-medium bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer">Batal</button>
         <button type="button" id="btnSubmitLogin" class="px-4 py-2 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg cursor-pointer">Masuk</button>
@@ -555,12 +555,11 @@
 
   <script>
     // ==========================================
-    // KONFIGURASI PIN & SUPABASE
+    // KONFIGURASI SUPABASE AUTH (EMAIL & PASSWORD)
     // ==========================================
-    const SUPABASE_URL = ''; // Isi URL Project Supabase Anda jika ingin cloud sync aktif
-    const SUPABASE_ANON_KEY = ''; // Isi Anon Key Supabase Anda
-    const ADMIN_PIN = '123456'; // PIN Login Admin Sarpras
-    const GURU_PIN = 'guru123'; // PIN Login Guru / Karyawan
+    const SUPABASE_URL = ''; // Isi URL Project Supabase Anda, misal: https://xxxx.supabase.co
+    const SUPABASE_ANON_KEY = ''; // Isi Anon Key dari Supabase -> Settings -> API
+    const ADMIN_EMAILS = ['agussust0872@gmail.com']; // Email yang otomatis menjadi Admin Sarpras
 
     const sb = (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase)
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
@@ -617,7 +616,7 @@
     }
 
     // ==========================================
-    // SISTEM LOGIN GURU & ADMIN
+    // SISTEM LOGIN SUPABASE AUTH (GURU & ADMIN)
     // ==========================================
     function applyAuthUI() {
       const badge = document.getElementById('roleBadge');
@@ -626,7 +625,7 @@
       document.querySelectorAll('.guest-only').forEach(el => el.classList.toggle('hidden', isLoggedIn()));
 
       if (isAdmin()) {
-        badge.textContent = 'Admin Sarpras';
+        badge.textContent = `Admin: ${userName || 'Sarpras'}`;
         badge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700';
       } else if (isGuru()) {
         badge.textContent = `Guru: ${userName || 'Staf'}`;
@@ -639,77 +638,95 @@
 
     function openLoginModal(targetRole) {
       document.getElementById('authTargetRole').value = targetRole;
-      document.getElementById('pinInput').value = '';
+      document.getElementById('passwordInput').value = '';
       document.getElementById('authError').classList.add('hidden');
-      const guruWrap = document.getElementById('guruNameWrap');
       const btnSubmit = document.getElementById('btnSubmitLogin');
 
       if (targetRole === 'guru') {
         document.getElementById('authModalTitle').textContent = 'Login Guru / Karyawan';
-        document.getElementById('authModalDesc').textContent = 'Masukkan nama dan PIN Guru untuk mengajukan peminjaman ruangan/mobil/barang.';
-        guruWrap.classList.remove('hidden');
-        document.getElementById('guruNameInput').value = userName;
+        document.getElementById('authModalDesc').textContent = 'Masuk menggunakan Email & Password guru yang terdaftar di Supabase Auth.';
         btnSubmit.className = 'px-4 py-2 text-xs font-semibold bg-sky-600 hover:bg-sky-700 text-white rounded-lg cursor-pointer';
       } else {
         document.getElementById('authModalTitle').textContent = 'Login Admin Sarpras';
-        document.getElementById('authModalDesc').textContent = 'Masukkan PIN Admin untuk mengelola seluruh data Sarpras.';
-        guruWrap.classList.add('hidden');
+        document.getElementById('authModalDesc').textContent = 'Masuk menggunakan Email & Password admin yang terdaftar di Supabase Auth.';
         btnSubmit.className = 'px-4 py-2 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg cursor-pointer';
       }
       openModal('authModal');
-      setTimeout(() => {
-        if (targetRole === 'guru') document.getElementById('guruNameInput').focus();
-        else document.getElementById('pinInput').focus();
-      }, 50);
+      setTimeout(() => document.getElementById('emailInput').focus(), 50);
     }
 
-    function submitLogin() {
+    function mapSupabaseUserToRole(user, preferredRole = null) {
+      const email = (user?.email || '').toLowerCase();
+      const isAdminEmail = ADMIN_EMAILS.map(e => e.toLowerCase()).includes(email);
+      userRole = isAdminEmail ? 'admin' : (preferredRole === 'admin' && isAdminEmail ? 'admin' : 'guru');
+      userName = user?.user_metadata?.full_name || email.split('@')[0] || 'Pengguna';
+      sessionStorage.setItem('simsapras_role', userRole);
+      sessionStorage.setItem('simsapras_user', userName);
+    }
+
+    async function submitLogin() {
       const targetRole = document.getElementById('authTargetRole').value;
-      const pin = document.getElementById('pinInput').value.trim();
+      const email = document.getElementById('emailInput').value.trim();
+      const password = document.getElementById('passwordInput').value;
       const errEl = document.getElementById('authError');
+      errEl.classList.add('hidden');
 
-      if (targetRole === 'admin') {
-        if (pin === ADMIN_PIN) {
-          userRole = 'admin';
-          userName = 'Admin Sarpras';
-          sessionStorage.setItem('simsapras_role', 'admin');
-          sessionStorage.setItem('simsapras_user', userName);
-          closeModal('authModal');
-          applyAuthUI();
-          renderAll();
-        } else {
-          errEl.textContent = 'PIN Admin salah, silakan coba lagi.';
-          errEl.classList.remove('hidden');
-        }
-      } else {
-        const nama = document.getElementById('guruNameInput').value.trim();
-        if (!nama) {
-          errEl.textContent = 'Nama Guru / Karyawan wajib diisi.';
-          errEl.classList.remove('hidden');
-          return;
-        }
-        if (pin === GURU_PIN) {
-          userRole = 'guru';
-          userName = nama;
-          sessionStorage.setItem('simsapras_role', 'guru');
-          sessionStorage.setItem('simsapras_user', nama);
-          closeModal('authModal');
-          applyAuthUI();
-          renderAll();
-        } else {
-          errEl.textContent = 'PIN Guru salah, silakan coba lagi.';
-          errEl.classList.remove('hidden');
-        }
+      if (!email || !password) {
+        errEl.textContent = 'Email dan password wajib diisi.';
+        errEl.classList.remove('hidden');
+        return;
       }
+
+      if (!sb) {
+        errEl.textContent = 'SUPABASE_URL dan SUPABASE_ANON_KEY belum diisi di kode index.html.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) {
+        errEl.textContent = 'Login gagal: ' + error.message;
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const loggedEmail = (data.user?.email || '').toLowerCase();
+      const isAdminEmail = ADMIN_EMAILS.map(e => e.toLowerCase()).includes(loggedEmail);
+      if (targetRole === 'admin' && !isAdminEmail) {
+        await sb.auth.signOut();
+        errEl.textContent = 'Email ini belum terdaftar sebagai Admin Sarpras.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      mapSupabaseUserToRole(data.user, targetRole);
+      closeModal('authModal');
+      applyAuthUI();
+      renderAll();
+      syncFromSupabase();
     }
 
-    function logoutUser() {
+    async function logoutUser() {
+      if (sb) await sb.auth.signOut();
       userRole = 'guest';
       userName = '';
       sessionStorage.removeItem('simsapras_role');
       sessionStorage.removeItem('simsapras_user');
       applyAuthUI();
       renderAll();
+    }
+
+    async function restoreSupabaseSession() {
+      if (!sb) return;
+      try {
+        const { data } = await sb.auth.getSession();
+        if (data?.session?.user) {
+          mapSupabaseUserToRole(data.session.user);
+          applyAuthUI();
+        }
+      } catch (e) {
+        console.warn('Cek sesi Supabase gagal:', e.message);
+      }
     }
 
     // ==========================================
@@ -971,7 +988,6 @@
         : isGuru() ? 'Ajukan Peminjaman Ruangan / Mobil / Barang' : 'Input Pemakaian Ruangan / Mobil / Barang';
 
       const statusSelect = document.getElementById('pStatus');
-      // Jika Guru yang mengajukan, kunci status awal ke 'Diajukan'
       statusSelect.disabled = isGuru();
 
       const today = new Date().toISOString().split('T')[0];
@@ -1414,7 +1430,7 @@
     // ==========================================
     // EVENT LISTENERS UTAMA (ANTI MACET KLIK)
     // ==========================================
-    document.addEventListener('DOMContentLoaded', () => {
+    document.addEventListener('DOMContentLoaded', async () => {
       document.getElementById('btnLoginGuru').addEventListener('click', () => openLoginModal('guru'));
       document.getElementById('btnLoginAdmin').addEventListener('click', () => openLoginModal('admin'));
       document.getElementById('btnLogout').addEventListener('click', logoutUser);
@@ -1422,7 +1438,7 @@
       document.getElementById('btnBackup').addEventListener('click', exportBackup);
       document.getElementById('inputRestoreFile').addEventListener('change', importBackup);
 
-      document.getElementById('pinInput').addEventListener('keydown', e => {
+      document.getElementById('passwordInput').addEventListener('keydown', e => {
         if (e.key === 'Enter') submitLogin();
       });
 
@@ -1432,7 +1448,8 @@
 
       applyAuthUI();
       renderAll();
-      syncFromSupabase();
+      await restoreSupabaseSession();
+      await syncFromSupabase();
     });
   </script>
 </body>
