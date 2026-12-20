@@ -1,3 +1,15 @@
+
+
+
+
+Agus Susanta
+Plus
+
+
+simsapras-stemga
+
+Ekspor
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -204,6 +216,7 @@
             <button type="button" onclick="switchTab('bangunan')" data-tab="bangunan" class="admin-only hidden tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap cursor-pointer">Bangunan</button>
             <button type="button" onclick="switchTab('ruang')" data-tab="ruang" class="admin-only hidden tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap cursor-pointer">Ruang</button>
             <button type="button" onclick="switchTab('barang')" data-tab="barang" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap cursor-pointer">Barang</button>
+            <button type="button" onclick="switchTab('pemakaian')" data-tab="pemakaian" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap cursor-pointer">Pemakaian / Pinjam</button>
             <button type="button" onclick="switchTab('laporan')" data-tab="laporan" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap cursor-pointer">Laporan Perbaikan</button>
             <button type="button" onclick="switchTab('perawatan')" data-tab="perawatan" class="admin-only hidden tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap cursor-pointer">Perawatan</button>
             <button type="button" onclick="switchTab('rekap')" data-tab="rekap" class="admin-only hidden tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap cursor-pointer">Rekap & Cetak</button>
@@ -334,6 +347,44 @@
                     <table class="w-full text-left border-collapse text-xs sm:text-sm">
                         <thead><tr class="bg-slate-50 border-b text-xs text-slate-600 uppercase"><th class="py-3 px-3.5">No</th><th class="py-3 px-3.5">Kode</th><th class="py-3 px-3.5">Nama Barang</th><th class="py-3 px-3.5">Ruang</th><th class="py-3 px-3.5 text-center">Jumlah</th><th class="py-3 px-3.5">Tahun</th><th class="admin-only hidden py-3 px-3.5 text-center">Aksi</th></tr></thead>
                         <tbody id="barangTableBody" class="divide-y divide-slate-200 bg-white"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4B. PEMAKAIAN & PEMINJAMAN ASET (AULA / BARANG / RUANG) -->
+        <section id="view-pemakaian" class="tab-view hidden space-y-4">
+            <div class="bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-800">Pemakaian Gedung Aula & Peminjaman Aset</h2>
+                        <p class="text-xs text-slate-500">Jadwal penggunaan Gedung Aula maupun peminjaman ruang dan peralatan sekolah.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="filterJenisPemakaian" onchange="renderViews()" class="px-3 py-2 text-xs font-semibold border border-slate-300 rounded-xl bg-white text-slate-700">
+                            <option value="SEMUA">Semua Jenis</option>
+                            <option value="Aula">Gedung Aula</option>
+                            <option value="Barang/Ruang">Barang / Ruang Lain</option>
+                        </select>
+                        <button type="button" id="btnTambahPemakaian" onclick="openFormModal('pemakaian')" class="hidden px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold rounded-xl cursor-pointer">
+                            + Catat Pemakaian / Pinjam
+                        </button>
+                    </div>
+                </div>
+                <div class="overflow-x-auto rounded-xl border border-slate-200">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                        <thead>
+                            <tr class="bg-slate-50 border-b text-xs text-slate-600 uppercase">
+                                <th class="py-3 px-3.5">No</th>
+                                <th class="py-3 px-3.5">Jenis</th>
+                                <th class="py-3 px-3.5">Nama Aset / Ruang</th>
+                                <th class="py-3 px-3.5">Peminjam & Kegiatan</th>
+                                <th class="py-3 px-3.5">Jadwal</th>
+                                <th class="py-3 px-3.5">Status</th>
+                                <th class="admin-only hidden py-3 px-3.5 text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pemakaianTableBody" class="divide-y divide-slate-200 bg-white"></tbody>
                     </table>
                 </div>
             </div>
@@ -555,15 +606,16 @@
                 ? `SMK Muhammadiyah 3 Klaten Utara • ${currentUser.nama_lengkap}`
                 : 'SMK Muhammadiyah 3 Klaten Utara • Mode Umum';
             document.getElementById('dasborInfoText').textContent = isAdmin
-                ? 'Mode Admin penuh aktif: kelola Tanah, Bangunan, Ruang, Barang, Perawatan, Rekap/KIR, dan Akun.'
+                ? 'Mode Admin penuh aktif: kelola Tanah, Bangunan, Ruang, Barang, Pemakaian/Pinjam, Perawatan, Rekap/KIR, dan Akun.'
                 : isGuru
-                    ? 'Mode Guru aktif: buat dan pantau laporan perbaikan sarana & prasarana.'
+                    ? 'Mode Guru aktif: buat laporan perbaikan dan catat pemakaian/peminjaman sarana sekolah.'
                     : 'Data ditampilkan dalam mode baca (tanpa edit/hapus) bagi pengunjung umum.';
 
             document.getElementById('btnOpenGuruLogin').classList.toggle('hidden', loggedIn);
             document.getElementById('btnOpenAdminLogin').classList.toggle('hidden', loggedIn);
             document.getElementById('btnLogout').classList.toggle('hidden', !loggedIn);
             document.getElementById('btnTambahLaporan').classList.toggle('hidden', !loggedIn);
+            document.getElementById('btnTambahPemakaian').classList.toggle('hidden', !loggedIn);
             document.querySelectorAll('.admin-only').forEach(el => el.classList.toggle('hidden', !isAdmin));
 
             const activeTab = document.querySelector('.tab-btn.tab-active')?.dataset.tab || 'dasbor';
@@ -585,9 +637,25 @@
             return opts.join('');
         }
 
+        function handleJenisPemakaianChange(sel) {
+            const inputAset = document.getElementById('inputNamaAsetPemakaian');
+            if (!inputAset) return;
+            if (sel.value === 'Aula') {
+                if (!inputAset.value || inputAset.value === 'Peminjaman Alat / Ruang') {
+                    inputAset.value = 'Gedung Aula STEMGA';
+                }
+            } else {
+                if (inputAset.value === 'Gedung Aula STEMGA') {
+                    inputAset.value = '';
+                }
+            }
+        }
+
         function openFormModal(entity, id = null) {
             if (currentUser.role === 'umum') return showToast('Silakan login terlebih dahulu.', true);
-            if (currentUser.role === 'guru' && entity !== 'kerusakan') return showToast('Akun Guru hanya untuk laporan perbaikan.', true);
+            if (currentUser.role === 'guru' && !['kerusakan', 'pemakaian'].includes(entity)) {
+                return showToast('Akun Guru hanya untuk laporan perbaikan & pemakaian/pinjam.', true);
+            }
             if (entity === 'ruang' && dbData.bangunan.length === 0) { showToast('Isi Data Bangunan terlebih dahulu!', true); return switchTab('bangunan'); }
             if (entity === 'barang' && dbData.ruang.length === 0) { showToast('Isi Data Ruang terlebih dahulu!', true); return switchTab('ruang'); }
 
@@ -624,6 +692,50 @@
                     <div><label class="block text-xs font-semibold mb-1">Nama Barang *</label><input type="text" name="jenis" value="${item.jenis || ''}" required class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl"></div>
                     <div class="grid grid-cols-3 gap-2"><div><label class="block text-xs font-semibold mb-1">Jumlah *</label><input type="number" name="jumlah" value="${item.jumlah || 1}" min="1" ${id?'readonly':''} required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl"></div><div><label class="block text-xs font-semibold mb-1">Tahun *</label><input type="number" name="tahun" value="${item.tahun || new Date().getFullYear()}" required class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl"></div><div><label class="block text-xs font-semibold mb-1">Asal *</label><input type="text" name="asal" value="${item.asal || 'BOS'}" required class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl"></div></div>
                     <div><label class="block text-xs font-semibold mb-1">Total Harga (Rp) *</label><input type="number" name="harga" value="${item.harga || 0}" required class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl"></div>`;
+            } else if (entity === 'pemakaian') {
+                item = id ? dbData.pemakaian.find(x => x.id == id) : {};
+                const today = new Date().toISOString().split('T')[0];
+                const jenisVal = item.jenis || 'Aula';
+                const namaAsetVal = item.nama_aset || (jenisVal === 'Aula' ? 'Gedung Aula STEMGA' : '');
+                document.getElementById('formModalTitle').textContent = id ? 'Edit Pemakaian / Peminjaman' : 'Catat Pemakaian / Peminjaman';
+                html = `<div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold mb-1">Jenis Pemakaian *</label>
+                            <select name="jenis" onchange="handleJenisPemakaianChange(this)" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white">
+                                <option value="Aula" ${jenisVal==='Aula'?'selected':''}>Gedung Aula</option>
+                                <option value="Barang/Ruang" ${jenisVal==='Barang/Ruang'?'selected':''}>Barang / Ruang Lain</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1">Status *</label>
+                            <select name="status" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white">
+                                <option value="Terjadwal" ${(item.status||'Terjadwal')==='Terjadwal'?'selected':''}>Terjadwal</option>
+                                <option value="Sedang Dipakai" ${item.status==='Sedang Dipakai'?'selected':''}>Sedang Dipakai</option>
+                                <option value="Selesai" ${item.status==='Selesai'?'selected':''}>Selesai</option>
+                                <option value="Dibatalkan" ${item.status==='Dibatalkan'?'selected':''}>Dibatalkan</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Nama Aset / Gedung / Ruang *</label>
+                        <input type="text" id="inputNamaAsetPemakaian" name="nama_aset" value="${namaAsetVal}" required placeholder="Contoh: Gedung Aula STEMGA / Proyektor Epson" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Nama Peminjam / Penanggung Jawab *</label>
+                        <input type="text" name="peminjam" value="${item.peminjam || currentUser.nama_lengkap || ''}" required class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Keperluan / Nama Kegiatan *</label>
+                        <input type="text" name="keperluan" value="${item.keperluan || ''}" required placeholder="Contoh: Rapat Pleno Wali Murid / Pelatihan" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div><label class="block text-xs font-semibold mb-1">Tanggal Mulai *</label><input type="date" name="tgl_mulai" value="${item.tgl_mulai || today}" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl"></div>
+                        <div><label class="block text-xs font-semibold mb-1">Tanggal Selesai *</label><input type="date" name="tgl_selesai" value="${item.tgl_selesai || today}" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl"></div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div><label class="block text-xs font-semibold mb-1">Jam Mulai *</label><input type="time" name="jam_mulai" value="${item.jam_mulai || '07:30'}" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl"></div>
+                        <div><label class="block text-xs font-semibold mb-1">Jam Selesai *</label><input type="time" name="jam_selesai" value="${item.jam_selesai || '12:00'}" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl"></div>
+                    </div>`;
             } else if (entity === 'kerusakan') {
                 item = id ? dbData.kerusakan.find(x => x.id == id) : {};
                 document.getElementById('formModalTitle').textContent = id ? 'Tindak Lanjut Laporan' : 'Buat Laporan Perbaikan';
@@ -631,13 +743,13 @@
                     <div><label class="block text-xs font-semibold mb-1">Barang Terkait</label><select name="barang_info" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white">${buildBarangOptions(item.barang_info || '')}</select></div>
                     <div><label class="block text-xs font-semibold mb-1">Lokasi Ruang *</label><input type="text" name="lokasi" value="${item.lokasi || ''}" required placeholder="Contoh: Lab Komputer 1 / Kelas X.O1" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl"></div>
                     <div><label class="block text-xs font-semibold mb-1">Deskripsi Kerusakan *</label><textarea name="deskripsi" rows="3" required class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl">${item.deskripsi || ''}</textarea></div>` +
-                    (currentUser.role === 'admin' ? `<div class="grid grid-cols-2 gap-3"><div><label class="block text-xs font-semibold mb-1">Status</label><select name="status" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white"><option value="Menunggu" ${item.status==='Menunggu'?'selected':''}>Menunggu</option><option value="Diproses" ${item.status==='Diproses'?'selected':''}>Diproses</option><option value="Selesai" ${item.status==='Selesai'?'selected':''}>Selesai</option></select></div><div><label class="block text-xs font-semibold mb-1">Catatan Admin</label><input type="text" name="catatan_admin" value="${item.catatan_admin || ''}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl"></div></div>` : '');
+                    (currentUser.role === 'admin' ? `<div class="grid grid-cols-2 gap-3"><div><label class="block text-xs font-semibold mb-1">Status</label><select name="status" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white"><option value="Menunggu" ${item.status==='Menunggu'?'selected':''}>Menunggu</option><option value="Diproses" ${item.status==='Diproses'?'selected':''}>Diproses</option><option value="Selesai" ${item.status==='Selesai'?'selected':''}>Selesai</option></select></div><div><label class="block text-xs font-semibold mb-1">Catatan Admin</label><input type="text" name="catatan_admin" value="${item.catatan_admin || ''}" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl"></div></div>` : '');
             } else if (entity === 'perawatan') {
                 item = id ? dbData.perawatan.find(x => x.id == id) : {};
                 document.getElementById('formModalTitle').textContent = id ? 'Edit Perawatan' : 'Tambah Perawatan';
                 html = `<div><label class="block text-xs font-semibold mb-1">Objek *</label><input type="text" name="objek" value="${item.objek || ''}" required class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl"></div>
                     <div><label class="block text-xs font-semibold mb-1">Rencana *</label><input type="text" name="rencana" value="${item.rencana || ''}" required class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl"></div>
-                    <div class="grid grid-cols-2 gap-3"><div><label class="block text-xs font-semibold mb-1">Tanggal *</label><input type="date" name="tanggal" value="${item.tanggal || new Date().toISOString().split('T')[0]}" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl"></div><div><label class="block text-xs font-semibold mb-1">Status</label><select name="status" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white"><option value="Terjadwal" ${item.status==='Terjadwal'?'selected':''}>Terjadwal</option><option value="Selesai" ${item.status==='Selesai'?'selected':''}>Selesai</option></select></div></div>`;
+                    <div class="grid grid-cols-2 gap-3"><div><label class="block text-xs font-semibold mb-1">Tanggal *</label><input type="date" name="tanggal" value="${item.tanggal || new Date().toISOString().split('T')[0]}" required class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl"></div><div><label class="block text-xs font-semibold mb-1">Status</label><select name="status" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white"><option value="Terjadwal" ${item.status==='Terjadwal'?'selected':''}>Terjadwal</option><option value="Selesai" ${item.status==='Selesai'?'selected':''}>Selesai</option></select></div></div>`;
             } else if (entity === 'akun') {
                 item = id ? dbData.users.find(x => x.id == id) : {};
                 document.getElementById('formModalTitle').textContent = id ? 'Edit Akun' : 'Tambah Akun';
@@ -655,6 +767,17 @@
             const m = document.getElementById('formModal');
             m.classList.add('hidden'); m.classList.remove('flex');
             editEntity = null; editId = null;
+        }
+
+        function hasAulaConflict(candidate, excludeId = null) {
+            if (candidate.jenis !== 'Aula' || candidate.status === 'Dibatalkan' || candidate.status === 'Selesai') return false;
+            return dbData.pemakaian.some(x => {
+                if (excludeId && x.id == excludeId) return false;
+                if (x.jenis !== 'Aula' || x.status === 'Dibatalkan' || x.status === 'Selesai') return false;
+                const dateOverlap = candidate.tgl_mulai <= (x.tgl_selesai || x.tgl_mulai) && (candidate.tgl_selesai || candidate.tgl_mulai) >= x.tgl_mulai;
+                if (!dateOverlap) return false;
+                return candidate.jam_mulai < (x.jam_selesai || '23:59') && (candidate.jam_selesai || '23:59') > (x.jam_mulai || '00:00');
+            });
         }
 
         async function handleFormSubmit(e) {
@@ -678,6 +801,21 @@
                     payload = { no_urut_start: s, no_urut_end: en, kategori: d.kategori, ruang_id: Number(d.ruang_id), jenis: d.jenis, jumlah, tahun, asal: d.asal, harga: Number(d.harga), kode: `${s===en?padZero(s):padZero(s)+'-'+padZero(en)}/${d.kategori}/${r?r.kode:'R-000'}/${asalClean}/${tahun}` };
                     await supabaseClient.from('barang_seq_year').upsert([{ tahun, last_seq: en }]);
                 }
+            } else if (editEntity === 'pemakaian') {
+                payload = {
+                    jenis: d.jenis,
+                    nama_aset: d.nama_aset,
+                    peminjam: d.peminjam,
+                    keperluan: d.keperluan,
+                    tgl_mulai: d.tgl_mulai,
+                    tgl_selesai: d.tgl_selesai || d.tgl_mulai,
+                    jam_mulai: d.jam_mulai,
+                    jam_selesai: d.jam_selesai,
+                    status: d.status || 'Terjadwal'
+                };
+                if (hasAulaConflict(payload, editId)) {
+                    return showToast('Jadwal Gedung Aula bentrok pada tanggal & jam tersebut!', true);
+                }
             } else if (editEntity === 'kerusakan') {
                 payload = { pelapor: d.pelapor, barang_info: d.barang_info || '', lokasi: d.lokasi, deskripsi: d.deskripsi, tanggal: new Date().toLocaleDateString('id-ID'), status: d.status || 'Menunggu', catatan_admin: d.catatan_admin || '' };
             } else if (editEntity === 'perawatan') {
@@ -686,7 +824,11 @@
                 payload = { nama_lengkap: d.nama_lengkap, username: d.username.trim().toLowerCase(), password: d.password.trim(), role: d.role };
             }
 
-            const table = editEntity === 'akun' ? 'users_sapras' : (editEntity === 'laporan' ? 'kerusakan' : editEntity);
+            const table = editEntity === 'akun' ? 'users_sapras'
+                : editEntity === 'laporan' ? 'kerusakan'
+                : editEntity === 'pemakaian' ? 'pemakaian_aset'
+                : editEntity;
+
             const res = editId ? await supabaseClient.from(table).update(payload).eq('id', editId) : await supabaseClient.from(table).insert([payload]);
             if (res.error) return showToast('Gagal simpan: ' + res.error.message, true);
             closeFormModal();
@@ -803,6 +945,13 @@
             });
         }
 
+        function getStatusBadgeClass(statusText) {
+            if (statusText === 'Selesai') return 'bg-slate-100 text-slate-600';
+            if (statusText === 'Sedang Dipakai') return 'bg-amber-100 text-amber-800';
+            if (statusText === 'Dibatalkan') return 'bg-red-100 text-red-700';
+            return 'bg-emerald-100 text-emerald-700';
+        }
+
         function renderDashboardAula() {
             const section = document.getElementById('dasborAulaSection');
             const tbody = document.getElementById('dasborAulaBody');
@@ -827,14 +976,6 @@
 
             tbody.innerHTML = aulaRows.map((x, i) => {
                 const statusText = x.status || 'Terjadwal';
-                const statusBadge = statusText === 'Selesai'
-                    ? 'bg-slate-100 text-slate-600'
-                    : statusText === 'Sedang Dipakai'
-                    ? 'bg-amber-100 text-amber-800'
-                    : statusText === 'Dibatalkan'
-                    ? 'bg-red-100 text-red-700'
-                    : 'bg-emerald-100 text-emerald-700';
-
                 const tglMulai = x.tgl_mulai || x.tanggal || '-';
                 const tglSelesai = x.tgl_selesai || x.tanggal || '-';
                 const jamMulai = x.jam_mulai || '-';
@@ -852,7 +993,7 @@
                         <div class="text-slate-400">s.d. ${tglSelesai} (${jamSelesai})</div>
                     </td>
                     <td class="py-2.5 px-3.5">
-                        <span class="px-2 py-0.5 rounded-full text-xs font-semibold ${statusBadge}">${statusText}</span>
+                        <span class="px-2 py-0.5 rounded-full text-xs font-semibold ${getStatusBadgeClass(statusText)}">${statusText}</span>
                     </td>
                 </tr>`;
             }).join('');
@@ -920,6 +1061,30 @@
             document.getElementById('ruangTableBody').innerHTML = dbData.ruang.length ? dbData.ruang.map((x, i) => `<tr><td class="py-2.5 px-3.5">${i+1}</td><td class="py-2.5 px-3.5 font-mono text-xs font-bold text-indigo-700">${x.kode}</td><td class="py-2.5 px-3.5 font-semibold">${x.nama}</td><td class="py-2.5 px-3.5">${getBangunan(x.bangunan_id)?.nama || '-'}</td><td class="py-2.5 px-3.5">${x.tahun}</td><td class="py-2.5 px-3.5 text-center space-x-1"><button onclick="openFormModal('ruang',${x.id})" class="px-2 py-1 text-xs bg-blue-50 text-blue-600 rounded cursor-pointer">Edit</button><button onclick="askDelete('ruang',${x.id},'${x.nama}')" class="px-2 py-1 text-xs bg-red-50 text-red-600 rounded cursor-pointer">Hapus</button></td></tr>`).join('') : `<tr><td colspan="6" class="py-5 text-center text-slate-400">Belum ada data ruang.</td></tr>`;
 
             document.getElementById('barangTableBody').innerHTML = dbData.barang.length ? dbData.barang.map((x, i) => `<tr><td class="py-2.5 px-3.5">${i+1}</td><td class="py-2.5 px-3.5 font-mono text-xs">${x.kode || '-'}</td><td class="py-2.5 px-3.5 font-semibold">${x.jenis}</td><td class="py-2.5 px-3.5">${getRuang(x.ruang_id)?.nama || '-'}</td><td class="py-2.5 px-3.5 text-center font-bold">${x.jumlah}</td><td class="py-2.5 px-3.5">${x.tahun}</td>${isAdmin ? `<td class="py-2.5 px-3.5 text-center space-x-1"><button onclick="openBarcodeModal(${x.id})" class="px-2 py-1 text-xs bg-slate-100 rounded cursor-pointer">Barcode</button><button onclick="openFormModal('barang',${x.id})" class="px-2 py-1 text-xs bg-blue-50 text-blue-600 rounded cursor-pointer">Edit</button><button onclick="askDelete('barang',${x.id},'${x.jenis}')" class="px-2 py-1 text-xs bg-red-50 text-red-600 rounded cursor-pointer">Hapus</button></td>` : ''}</tr>`).join('') : `<tr><td colspan="${isAdmin?7:6}" class="py-5 text-center text-slate-400">Belum ada data barang.</td></tr>`;
+
+            const filterJenis = document.getElementById('filterJenisPemakaian')?.value || 'SEMUA';
+            const filteredPemakaian = dbData.pemakaian.filter(x => filterJenis === 'SEMUA' || (x.jenis || 'Aula') === filterJenis);
+            document.getElementById('pemakaianTableBody').innerHTML = filteredPemakaian.length ? filteredPemakaian.map((x, i) => {
+                const statusText = x.status || 'Terjadwal';
+                const jenisBadge = (x.jenis || 'Aula') === 'Aula'
+                    ? 'bg-indigo-50 text-indigo-700 border border-indigo-200'
+                    : 'bg-sky-50 text-sky-700 border border-sky-200';
+                return `<tr>
+                    <td class="py-2.5 px-3.5">${i + 1}</td>
+                    <td class="py-2.5 px-3.5"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${jenisBadge}">${x.jenis || 'Aula'}</span></td>
+                    <td class="py-2.5 px-3.5 font-semibold text-slate-900">${x.nama_aset || '-'}</td>
+                    <td class="py-2.5 px-3.5">
+                        <div class="font-semibold">${x.peminjam || '-'}</div>
+                        <div class="text-[11px] text-slate-500">${x.keperluan || ''}</div>
+                    </td>
+                    <td class="py-2.5 px-3.5 text-xs whitespace-nowrap">
+                        <div>${x.tgl_mulai || '-'} (${x.jam_mulai || '-'})</div>
+                        <div class="text-slate-400">s.d. ${x.tgl_selesai || x.tgl_mulai || '-'} (${x.jam_selesai || '-'})</div>
+                    </td>
+                    <td class="py-2.5 px-3.5"><span class="px-2 py-0.5 rounded-full text-xs font-semibold ${getStatusBadgeClass(statusText)}">${statusText}</span></td>
+                    ${isAdmin ? `<td class="py-2.5 px-3.5 text-center space-x-1"><button onclick="openFormModal('pemakaian',${x.id})" class="px-2 py-1 text-xs bg-blue-50 text-blue-600 rounded cursor-pointer">Edit</button><button onclick="askDelete('pemakaian_aset',${x.id},'${(x.nama_aset || '').replace(/'/g, '')}')" class="px-2 py-1 text-xs bg-red-50 text-red-600 rounded cursor-pointer">Hapus</button></td>` : ''}
+                </tr>`;
+            }).join('') : `<tr><td colspan="${isAdmin ? 7 : 6}" class="py-5 text-center text-slate-400">Belum ada jadwal pemakaian atau peminjaman.</td></tr>`;
 
             document.getElementById('laporanList').innerHTML = dbData.kerusakan.length ? dbData.kerusakan.map(k => `<div class="p-4 rounded-xl border border-slate-200 bg-white flex flex-col justify-between gap-2 shadow-2xs"><div><div class="flex justify-between text-xs mb-1"><span class="font-bold text-slate-800">${k.lokasi || '-'}</span><span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">${k.status || 'Menunggu'}</span></div>${k.barang_info ? `<div class="text-[11px] font-semibold text-blue-700 mb-1">Barang: ${k.barang_info}</div>` : ''}<p class="text-xs text-slate-600">${k.deskripsi || ''}</p>${k.catatan_admin ? `<p class="text-[11px] text-emerald-700 mt-1">Catatan: ${k.catatan_admin}</p>` : ''}</div><div class="flex justify-between items-center text-[11px] text-slate-400 pt-2 border-t"><span>${k.pelapor || '-'} • ${k.tanggal || ''}</span>${isAdmin ? `<div class="space-x-1"><button onclick="openFormModal('kerusakan',${k.id})" class="px-2 py-0.5 bg-blue-50 text-blue-600 rounded cursor-pointer">Proses</button><button onclick="askDelete('kerusakan',${k.id},'${k.lokasi}')" class="px-2 py-0.5 bg-red-50 text-red-600 rounded cursor-pointer">Hapus</button></div>` : ''}</div></div>`).join('') : `<div class="col-span-full text-center text-xs text-slate-400 py-6">Belum ada laporan perbaikan.</div>`;
 
