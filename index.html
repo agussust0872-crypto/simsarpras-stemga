@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cetak Label Inventaris 15x5 cm - SIMSAPRAS STEMGA</title>
-  <!-- Library QR Code ringan -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <title>SIMSAPRAS STEMGA — Cetak Label Barcode Aset (15x5 cm)</title>
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     * {
       box-sizing: border-box;
@@ -15,64 +15,202 @@
     }
 
     body {
-      background: #f1f5f9;
-      padding: 20px;
+      background: #eef2f6;
       color: #0f172a;
+      padding: 20px;
     }
 
-    /* Panel Kontrol (Hilang saat diprint) */
-    .toolbar {
-      max-width: 15cm;
+    .panel {
+      max-width: 1060px;
       margin: 0 auto 20px auto;
       background: #ffffff;
-      padding: 16px;
-      border-radius: 10px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+      border-top: 4px solid #065f46;
+    }
+
+    .panel-header {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
+      margin-bottom: 14px;
     }
 
-    .toolbar h2 {
-      font-size: 16px;
+    .panel-title h1 {
+      font-size: 18px;
+      color: #064e3b;
+    }
+
+    .panel-title p {
+      font-size: 12.5px;
+      color: #475569;
+      margin-top: 2px;
+    }
+
+    .status-pill {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .status-pill.ok {
+      background: #d1fae5;
       color: #065f46;
     }
 
-    .toolbar p {
-      font-size: 12px;
-      color: #475569;
+    .config-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+      padding: 12px;
+      background: #f8fafc;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
     }
 
-    .btn-print {
-      background: #059669;
-      color: #fff;
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      flex: 1;
+    }
+
+    input, select {
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      font-size: 13px;
+      background: #fff;
+      color: #0f172a;
+      width: 100%;
+    }
+
+    .filters input {
+      max-width: 260px;
+    }
+
+    .filters select {
+      max-width: 200px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
       border: none;
-      padding: 10px 18px;
       border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
-      font-size: 14px;
+      transition: 0.15s ease;
     }
 
-    .btn-print:hover {
+    .btn-primary {
+      background: #059669;
+      color: #fff;
+    }
+
+    .btn-primary:hover {
       background: #047857;
     }
 
-    /* Kontainer Kertas A4 */
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: #065f46;
+      border: 1px solid #059669;
+    }
+
+    .table-wrap {
+      max-height: 210px;
+      overflow-y: auto;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: left;
+    }
+
+    th {
+      background: #f1f5f9;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      color: #334155;
+    }
+
+    .summary-bar {
+      margin-top: 10px;
+      font-size: 12.5px;
+      color: #334155;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Lembar A4 */
+    .pages-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
     .sheet {
       width: 21cm;
-      min-height: 29.7cm;
+      height: 29.7cm;
       background: #ffffff;
-      margin: 0 auto;
-      padding: 1.2cm 3cm; /* Posisi tengah horizontal (21 - 15 = 6cm / 2 = 3cm) */
-      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      padding: 1.1cm 3cm;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.12);
       display: flex;
       flex-direction: column;
       gap: 0.45cm;
+      page-break-after: always;
     }
 
-    /* Ukuran Pas 15 cm x 5 cm */
+    .sheet:last-child {
+      page-break-after: auto;
+    }
+
+    /* Label Barcode 15 cm x 5 cm */
     .label-box {
       width: 15cm;
       height: 5cm;
@@ -81,30 +219,29 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      background: #fff;
-      page-break-inside: avoid;
+      background: #ffffff;
+      flex-shrink: 0;
     }
 
-    /* Header Stiker */
     .label-header {
       background: #064e3b;
       color: #ffffff;
-      padding: 5px 12px;
+      padding: 0 12px;
+      height: 0.85cm;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      height: 1.05cm;
     }
 
     .school-name {
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
       letter-spacing: 0.4px;
       text-transform: uppercase;
     }
 
-    .sub-header {
-      font-size: 10px;
+    .badge-sarpras {
+      font-size: 9.5px;
       background: #fbbf24;
       color: #064e3b;
       font-weight: 800;
@@ -112,164 +249,359 @@
       border-radius: 4px;
     }
 
-    /* Isi Stiker: Kiri QR Code, Kanan Detail Barang */
-    .label-body {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      padding: 8px 12px;
-      gap: 14px;
-    }
-
-    .qr-wrapper {
-      width: 3.3cm;
-      height: 3.3cm;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 4px;
+    .barcode-section {
+      height: 1.85cm;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 4px;
-      flex-shrink: 0;
+      padding: 4px 12px 0 12px;
+      border-bottom: 1px dashed #cbd5e1;
     }
 
-    .info-wrapper {
+    .barcode-section svg {
+      max-width: 100%;
+      height: 1.55cm;
+    }
+
+    .detail-section {
       flex: 1;
+      padding: 5px 12px 6px 12px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      height: 3.3cm;
+      background: #f8fafc;
+    }
+
+    .row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
     }
 
     .kode-barang {
       font-family: 'Consolas', 'Courier New', monospace;
-      font-size: 18px;
+      font-size: 14px;
       font-weight: 800;
       color: #064e3b;
-      background: #ecfdf5;
-      border: 1px dashed #059669;
-      padding: 3px 8px;
-      border-radius: 4px;
-      letter-spacing: 0.8px;
+      white-space: nowrap;
     }
 
     .nama-barang {
-      font-size: 15px;
+      font-size: 13.5px;
       font-weight: 700;
       color: #0f172a;
-      line-height: 1.2;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
+      text-align: right;
+      white-space: nowrap;
       overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .meta-grid {
+    .row-bottom {
       display: flex;
       justify-content: space-between;
+      align-items: center;
       font-size: 11px;
       color: #334155;
       border-top: 1px solid #e2e8f0;
-      padding-top: 4px;
+      padding-top: 3px;
+      gap: 8px;
     }
 
-    .meta-grid span strong {
+    .row-bottom span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .row-bottom span strong {
       color: #0f172a;
     }
 
-    /* Pengaturan Khusus Print */
     @media print {
       @page {
         size: A4 portrait;
         margin: 0;
       }
       body {
-        background: none;
+        background: #ffffff;
         padding: 0;
       }
-      .toolbar {
+      .panel {
         display: none;
+      }
+      .pages-wrap {
+        gap: 0;
       }
       .sheet {
         box-shadow: none;
         margin: 0;
-        padding: 1cm 3cm;
+        padding: 1.1cm 3cm;
       }
     }
   </style>
 </head>
 <body>
 
-  <div class="toolbar">
-    <div>
-      <h2>Cetak Label Inventaris (15 × 5 cm)</h2>
-      <p>Pastikan skala cetak browser diset ke <strong>100% (Actual Size)</strong> & kertas <strong>A4</strong>.</p>
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-title">
+        <h1>SIMSAPRAS STEMGA — Cetak Barcode Inventaris (15 × 5 cm)</h1>
+        <p>Print di kertas <strong>A4</strong>, skala <strong>100% (Actual Size)</strong>, margin <strong>None</strong>.</p>
+      </div>
+      <span id="dbStatus" class="status-pill">Mode Contoh (Offline)</span>
     </div>
-    <button class="btn-print" onclick="window.print()">🖨️ Cetak Label</button>
+
+    <div class="config-grid">
+      <input id="sbUrl" type="text" placeholder="Supabase URL (https://xxxx.supabase.co)" />
+      <input id="sbKey" type="password" placeholder="Supabase Anon Key" />
+      <input id="sbTable" type="text" value="aset" placeholder="Nama tabel (default: aset)" />
+      <button class="btn-outline" onclick="loadFromSupabase()">🔄 Muat dari Supabase</button>
+    </div>
+
+    <div class="controls-row">
+      <div class="filters">
+        <input id="searchInput" type="text" placeholder="Cari kode / nama barang..." oninput="renderAll()" />
+        <select id="lokasiFilter" onchange="renderAll()">
+          <option value="">Semua Lokasi</option>
+        </select>
+      </div>
+      <div class="actions">
+        <button class="btn-secondary" onclick="toggleSelectAll(true)">Pilih Semua</button>
+        <button class="btn-secondary" onclick="toggleSelectAll(false)">Kosongkan</button>
+        <button class="btn-primary" onclick="window.print()">🖨️ Cetak Label</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:36px;">Cetak</th>
+            <th>Kode Barang</th>
+            <th>Nama Barang</th>
+            <th>Lokasi</th>
+            <th>Tahun</th>
+            <th>Asal Perolehan</th>
+          </tr>
+        </thead>
+        <tbody id="assetTableBody"></tbody>
+      </table>
+    </div>
+
+    <div class="summary-bar">
+      <span id="summaryCount">0 label dipilih</span>
+      <span id="summarySheets">0 lembar A4 (maks. 5 label/lembar)</span>
+    </div>
   </div>
 
-  <div class="sheet" id="labelContainer"></div>
+  <div class="pages-wrap" id="pagesContainer"></div>
 
   <script>
-    // Ganti array ini dengan hasil fetch dari Supabase tabel aset Anda
-    const daftarAset = [
+    const SAMPLE_ASSETS = [
       {
         kode_barang: "SMG-LAB1-PC-001",
         nama_barang: "PC All-in-One Lenovo IdeaCentre 3",
         lokasi: "Lab Komputer 1",
-        tahun: "2026"
+        tahun: "2026",
+        asal_perolehan: "BOS Reguler"
       },
       {
         kode_barang: "SMG-RKL-PRJ-004",
         nama_barang: "Proyektor Epson EB-X51 XGA",
         lokasi: "Ruang Kelas X.T1",
-        tahun: "2025"
+        tahun: "2025",
+        asal_perolehan: "Hibah Komite"
       },
       {
         kode_barang: "SMG-IFP-HKV-001",
         nama_barang: "Hikvision Interactive Flat Panel 65\"",
         lokasi: "Ruang Multimedia",
-        tahun: "2026"
+        tahun: "2026",
+        asal_perolehan: "Bantuan SMK PK"
+      },
+      {
+        kode_barang: "SMG-BKL-MLT-012",
+        nama_barang: "Digital Multimeter Fluke 115",
+        lokasi: "Bengkel TBSM",
+        tahun: "2024",
+        asal_perolehan: "Dana Persyarikatan"
       }
     ];
 
-    const container = document.getElementById("labelContainer");
+    let allAssets = [...SAMPLE_ASSETS];
+    let selectedCodes = new Set(SAMPLE_ASSETS.map(a => a.kode_barang));
 
-    daftarAset.forEach((item, index) => {
-      const card = document.createElement("div");
-      card.className = "label-box";
-      const qrId = `qr-${index}`;
+    function populateLokasiFilter() {
+      const select = document.getElementById("lokasiFilter");
+      const current = select.value;
+      const locations = [...new Set(allAssets.map(a => a.lokasi).filter(Boolean))].sort();
+      select.innerHTML = `<option value="">Semua Lokasi</option>` +
+        locations.map(loc => `<option value="${escapeHtml(loc)}">${escapeHtml(loc)}</option>`).join("");
+      if (locations.includes(current)) select.value = current;
+    }
 
-      card.innerHTML = `
-        <div class="label-header">
-          <span class="school-name">SMK Muhammadiyah 3 Klaten Utara</span>
-          <span class="sub-header">INVENTARIS SARPRAS</span>
-        </div>
-        <div class="label-body">
-          <div class="qr-wrapper" id="${qrId}"></div>
-          <div class="info-wrapper">
-            <div class="kode-barang">${item.kode_barang}</div>
-            <div class="nama-barang">${item.nama_barang}</div>
-            <div class="meta-grid">
-              <span>Lokasi: <strong>${item.lokasi}</strong></span>
-              <span>Thn: <strong>${item.tahun}</strong></span>
-            </div>
-          </div>
-        </div>
-      `;
-
-      container.appendChild(card);
-
-      // Isi QR mengarah langsung ke URL detail/pemakaian aset di sapras.stemga.xyz
-      new QRCode(document.getElementById(qrId), {
-        text: `https://sapras.stemga.xyz/?kode=${encodeURIComponent(item.kode_barang)}`,
-        width: 112,
-        height: 112,
-        colorDark: "#064e3b",
-        colorLight: "#ffffff",
-        correctLevel: QRCode.CorrectLevel.M
+    function getFilteredAssets() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const loc = document.getElementById("lokasiFilter").value;
+      return allAssets.filter(item => {
+        const matchLoc = !loc || item.lokasi === loc;
+        const matchQ = !q ||
+          String(item.kode_barang || "").toLowerCase().includes(q) ||
+          String(item.nama_barang || "").toLowerCase().includes(q) ||
+          String(item.asal_perolehan || "").toLowerCase().includes(q);
+        return matchLoc && matchQ;
       });
-    });
+    }
+
+    function toggleSelectAll(checked) {
+      const filtered = getFilteredAssets();
+      filtered.forEach(item => {
+        if (checked) selectedCodes.add(item.kode_barang);
+        else selectedCodes.delete(item.kode_barang);
+      });
+      renderAll();
+    }
+
+    function toggleOne(code, checked) {
+      if (checked) selectedCodes.add(code);
+      else selectedCodes.delete(code);
+      renderLabelsOnly();
+      updateSummary();
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById("assetTableBody");
+      const filtered = getFilteredAssets();
+      tbody.innerHTML = filtered.map(item => {
+        const checked = selectedCodes.has(item.kode_barang) ? "checked" : "";
+        return `
+          <tr>
+            <td><input type="checkbox" ${checked} onchange="toggleOne('${escapeAttr(item.kode_barang)}', this.checked)" /></td>
+            <td><strong>${escapeHtml(item.kode_barang)}</strong></td>
+            <td>${escapeHtml(item.nama_barang)}</td>
+            <td>${escapeHtml(item.lokasi || "-")}</td>
+            <td>${escapeHtml(item.tahun || "-")}</td>
+            <td>${escapeHtml(item.asal_perolehan || "-")}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderLabelsOnly() {
+      const pagesContainer = document.getElementById("pagesContainer");
+      pagesContainer.innerHTML = "";
+
+      const toPrint = allAssets.filter(item => selectedCodes.has(item.kode_barang));
+      const perSheet = 5;
+
+      for (let i = 0; i < toPrint.length; i += perSheet) {
+        const chunk = toPrint.slice(i, i + perSheet);
+        const sheet = document.createElement("div");
+        sheet.className = "sheet";
+
+        chunk.forEach((item, idx) => {
+          const barcodeId = `barcode-${i}-${idx}`;
+          const card = document.createElement("div");
+          card.className = "label-box";
+          card.innerHTML = `
+            <div class="label-header">
+              <span class="school-name">SMK Muhammadiyah 3 Klaten Utara</span>
+              <span class="badge-sarpras">INVENTARIS SARPRAS</span>
+            </div>
+            <div class="barcode-section">
+              <svg id="${barcodeId}"></svg>
+            </div>
+            <div class="detail-section">
+              <div class="row-top">
+                <span class="kode-barang">${escapeHtml(item.kode_barang)}</span>
+                <span class="nama-barang">${escapeHtml(item.nama_barang)}</span>
+              </div>
+              <div class="row-bottom">
+                <span>Lokasi: <strong>${escapeHtml(item.lokasi || "-")}</strong></span>
+                <span>Tahun: <strong>${escapeHtml(item.tahun || "-")}</strong></span>
+                <span>Asal: <strong>${escapeHtml(item.asal_perolehan || "-")}</strong></span>
+              </div>
+            </div>
+          `;
+          sheet.appendChild(card);
+
+          JsBarcode(`#${barcodeId}`, String(item.kode_barang || "STEMGA"), {
+            format: "CODE128",
+            lineColor: "#000000",
+            width: 2.2,
+            height: 46,
+            displayValue: false,
+            margin: 0
+          });
+        });
+
+        pagesContainer.appendChild(sheet);
+      }
+    }
+
+    function updateSummary() {
+      const count = allAssets.filter(item => selectedCodes.has(item.kode_barang)).length;
+      const sheets = Math.ceil(count / 5);
+      document.getElementById("summaryCount").textContent = `${count} label dipilih`;
+      document.getElementById("summarySheets").textContent = `${sheets} lembar A4 (maks. 5 label/lembar)`;
+    }
+
+    function renderAll() {
+      renderTable();
+      renderLabelsOnly();
+      updateSummary();
+    }
+
+    async function loadFromSupabase() {
+      const url = document.getElementById("sbUrl").value.trim();
+      const key = document.getElementById("sbKey").value.trim();
+      const table = document.getElementById("sbTable").value.trim() || "aset";
+      const statusEl = document.getElementById("dbStatus");
+
+      if (!url || !key) {
+        alert("Isi dulu Supabase URL dan Anon Key.");
+        return;
+      }
+
+      try {
+        const client = window.supabase.createClient(url, key);
+        const { data, error } = await client
+          .from(table)
+          .select("kode_barang, nama_barang, lokasi, tahun, asal_perolehan")
+          .order("kode_barang", { ascending: true });
+
+        if (error) throw error;
+        if (!data || !data.length) {
+          alert("Tabel kosong atau terblokir RLS.");
+          return;
+        }
+
+        allAssets = data;
+        selectedCodes = new Set(data.map(a => a.kode_barang));
+        statusEl.textContent = `Terhubung: ${data.length} aset`;
+        statusEl.className = "status-pill ok";
+        populateLokasiFilter();
+        renderAll();
+      } catch (err) {
+        alert("Gagal memuat dari Supabase: " + (err.message || err));
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return String(str ?? "").replace(/'/g, "\\'");
+    }
+
+    populateLokasiFilter();
+    renderAll();
   </script>
 </body>
 </html>
